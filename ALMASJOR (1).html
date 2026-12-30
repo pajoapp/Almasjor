@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پنل تیم الماس جور</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{
+  --primary:#0f4c81; --primary-dark:#0a355c; --primary-light:#1e88e5;
+  --accent:#f59e0b; --accent-2:#c2410c;
+  --success:#16a34a; --warning:#d97706; --danger:#dc2626;
+  --purple:#7c3aed; --pink:#db2777;
+  --bg:#f1f5f9; --card:#ffffff; --card2:#f8fafc;
+  --text:#1e293b; --text2:#334155; --muted:#64748b; --border:#e2e8f0;
+  --shadow:0 4px 18px rgba(15,76,129,.08);
+  --radius:14px;
+}
+[data-theme="dark"]{
+  --primary:#3b82f6; --primary-dark:#1e40af; --primary-light:#60a5fa;
+  --accent:#fbbf24; --accent-2:#fb923c;
+  --success:#22c55e; --warning:#f59e0b; --danger:#ef4444;
+  --purple:#a78bfa; --pink:#f472b6;
+  --bg:#0b1220; --card:#111a2e; --card2:#0f172a;
+  --text:#e2e8f0; --text2:#cbd5e1; --muted:#94a3b8; --border:#1e293b;
+  --shadow:0 4px 18px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Vazirmatn',Tahoma,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;padding-bottom:40px;min-height:100vh;transition:background .3s,color .3s}
+header{background:linear-gradient(135deg,var(--primary-dark),var(--primary),var(--primary-light));color:#fff;padding:16px;box-shadow:0 4px 16px rgba(0,0,0,.2);position:relative;overflow:hidden}
+header::before{content:'';position:absolute;top:-70px;left:-70px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%);pointer-events:none}
+.hwrap{max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;position:relative;z-index:2}
+header h1{font-size:1.2rem;font-weight:900}
+header p{font-size:.77rem;opacity:.9;margin-top:2px}
+.hbtns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.hbtn{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.15);color:#fff;padding:7px 12px;border-radius:9px;font-family:inherit;font-weight:700;font-size:.77rem;cursor:pointer;display:inline-flex;gap:5px;align-items:center;transition:.2s}
+.hbtn:hover{background:rgba(255,255,255,.28)}
+.mode-switch{max-width:1280px;margin:14px auto 0;padding:0 12px;display:flex;gap:8px}
+.mode-btn{flex:1;border:1.5px solid var(--border);background:var(--card);padding:10px;border-radius:12px;font-family:inherit;font-weight:800;font-size:.85rem;color:var(--muted);cursor:pointer;transition:.2s}
+.mode-btn.active{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;border-color:var(--primary);box-shadow:0 4px 14px rgba(15,76,129,.25)}
+main{max-width:1280px;margin:16px auto;padding:0 12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:15px;margin-bottom:13px;box-shadow:var(--shadow)}
+.ctitle{font-size:.96rem;font-weight:900;color:var(--text);margin-bottom:10px;padding-bottom:7px;border-bottom:2px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{font-size:.69rem;background:var(--card2);color:var(--primary);padding:2px 9px;border-radius:20px;border:1px solid var(--border);font-weight:700}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:11px;margin-bottom:13px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:12px 13px;position:relative;overflow:hidden;box-shadow:var(--shadow);transition:transform .2s}
+.kpi:hover{transform:translateY(-3px)}
+.kpi::before{content:'';position:absolute;right:0;top:0;bottom:0;width:4px;background:var(--primary)}
+.kpi.green::before{background:var(--success)}
+.kpi.amber::before{background:var(--warning)}
+.kpi.red::before{background:var(--danger)}
+.kpi.purple::before{background:var(--purple)}
+.kpi.pink::before{background:var(--pink)}
+.kpi .lbl{font-size:.74rem;color:var(--muted);font-weight:600}
+.kpi .val{font-size:1.05rem;font-weight:900;margin-top:3px}
+.kpi .sub{font-size:.69rem;color:var(--muted);margin-top:2px}
+.kpi.green .val{color:var(--success)}
+.kpi.amber .val{color:var(--warning)}
+.kpi.red .val{color:var(--danger)}
+.kpi.purple .val{color:var(--purple)}
+.kpi.pink .val{color:var(--pink)}
+.role-picker{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:11px 13px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:var(--shadow)}
+.role-picker label{font-weight:800;font-size:.84rem;color:var(--primary)}
+.subtabs,.mtabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;border-bottom:2px solid var(--border);margin-bottom:12px;scrollbar-width:thin}
+.subtab,.mtab{border:1px solid var(--border);background:var(--card);color:var(--muted);padding:8px 13px;border-radius:10px;font-family:inherit;font-weight:700;font-size:.8rem;cursor:pointer;white-space:nowrap;transition:.2s}
+.subtab:hover,.mtab:hover{color:var(--primary);border-color:var(--primary)}
+.subtab.active,.mtab.active{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;border-color:var(--primary)}
+.spane,.mpane{display:none}
+.spane.active,.mpane.active{display:block;animation:fadeUp .25s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.progress{display:flex;align-items:center;gap:10px;margin:6px 0 4px}
+.progress-bar{flex:1;height:12px;background:var(--border);border-radius:20px;overflow:hidden}
+.progress-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--primary),var(--success));transition:width .35s}
+.progress-txt{font-weight:800;font-size:.8rem;color:var(--primary);min-width:52px;text-align:left}
+.banner{background:linear-gradient(135deg,rgba(245,158,11,.2),rgba(251,191,36,.3));border:2px solid var(--accent);border-radius:12px;padding:11px 14px;margin-bottom:12px;text-align:center;font-weight:800;color:var(--accent-2);font-size:.85rem}
+.duty-item{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;margin-bottom:6px;background:var(--card2);border:1.5px solid var(--border);border-radius:10px;cursor:pointer;transition:.15s}
+.duty-item:hover{border-color:var(--primary);transform:translateX(-2px)}
+.duty-item.checked{background:rgba(22,163,74,.08);border-color:var(--success)}
+.duty-item input{width:18px;height:18px;accent-color:var(--success);margin-top:2px;cursor:pointer;flex-shrink:0}
+.duty-item .txt{font-size:.83rem;font-weight:600;color:var(--text2);flex:1}
+.duty-item.checked .txt{text-decoration:line-through;color:var(--success)}
+.table-responsive{overflow-x:auto;border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.77rem;background:var(--card)}
+th,td{padding:7px 6px;border:1px solid var(--border);text-align:center;vertical-align:middle}
+th{background:var(--card2);color:var(--text2);font-weight:800;font-size:.73rem}
+tr:hover td{background:var(--card2)}
+.inp{width:100%;padding:7px 9px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:.82rem;background:var(--card);color:var(--text)}
+.inp:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(15,76,129,.12)}
+select.inp{cursor:pointer}
+.btn{border:none;cursor:pointer;padding:8px 13px;border-radius:9px;font-family:inherit;font-weight:700;font-size:.79rem;transition:.2s;display:inline-flex;align-items:center;gap:5px}
+.btn:hover{filter:brightness(1.06)}
+.btn-p{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff}
+.btn-g{background:var(--card2);color:var(--text2);border:1px solid var(--border)}
+.btn-r{background:rgba(220,38,38,.1);color:var(--danger);border:1px solid rgba(220,38,38,.25)}
+.btn-s{padding:5px 9px;font-size:.71rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:11px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:.78rem;font-weight:700;color:var(--text2)}
+.muted{color:var(--muted);font-size:.77rem}
+.split-row{display:flex;justify-content:space-between;padding:5px 0;font-size:.8rem;border-bottom:1px dashed var(--border);gap:8px}
+.split-row:last-child{border-bottom:none}
+.split-row strong{color:var(--primary)}
+.alert-item{display:flex;gap:8px;padding:9px 12px;border-radius:10px;margin-bottom:7px;font-size:.79rem;background:rgba(217,119,6,.08);border:1px solid rgba(217,119,6,.3);border-right:4px solid var(--warning)}
+.alert-item.red{background:rgba(220,38,38,.08);border-color:rgba(220,38,38,.3);border-right-color:var(--danger)}
+.alert-item.blue{background:rgba(30,136,229,.08);border-color:rgba(30,136,229,.3);border-right-color:var(--primary)}
+.chart-wrap canvas{width:100%;height:200px;display:block}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);background:#1e293b;color:#fff;padding:10px 16px;border-radius:10px;font-size:.8rem;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.warn{background:#b45309}
+.lock-card{max-width:430px;margin:26px auto;text-align:center}
+@media (max-width:600px){
+  header h1{font-size:1.02rem}
+  .hwrap{gap:8px}
+  .kpi .val{font-size:.95rem}
+  .mode-btn{font-size:.78rem;padding:9px 6px}
+  .subtab,.mtab{padding:7px 10px;font-size:.74rem}
+}
+@media print{
+  header{background:#0f4c81 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .hbtns,.mode-switch,.subtabs,.mtabs,.no-print{display:none !important}
+  .spane:not(.active),.mpane:not(.active){display:none !important}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hwrap">
+    <div>
+      <h1>✨ پنل تیم الماس جور</h1>
+      <p>چک‌لیست وظایف • نقطه سر به سر • پورسانت و پاداش • داشبورد مدیریتی</p>
+    </div>
+    <div class="hbtns">
+      <button class="hbtn" id="themeBtn" onclick="toggleTheme()">🌙</button>
+      <button class="hbtn" onclick="window.print()">🖨️ چاپ</button>
+      <button class="hbtn" onclick="downloadJSON()">💾 JSON</button>
+      <label class="hbtn">📥 JSON<input type="file" accept=".json" onchange="uploadJSON(event)" style="display:none"></label>
+    </div>
+  </div>
+</header>
+
+<div class="mode-switch">
+  <button class="mode-btn active" id="modeStaff" onclick="switchMode('staff')">👤 پنل پرسنل</button>
+  <button class="mode-btn" id="modeMgr" onclick="switchMode('manager')">👨‍💼 پنل مدیر</button>
+</div>
+
+<main>
+  <!-- ================= پنل پرسنل ================= -->
+  <section id="staffPanel">
+    <div class="role-picker">
+      <label>👋 من هستم:</label>
+      <select id="staffRoleSelect" class="inp" style="max-width:300px" onchange="renderStaff()"></select>
+    </div>
+    <div class="subtabs">
+      <button class="subtab active" onclick="staffSub('duties',this)">✅ وظایف من</button>
+      <button class="subtab" onclick="staffSub('bep',this)">🎯 نقطه سر به سر</button>
+      <button class="subtab" onclick="staffSub('comm',this)">💰 پورسانت و پاداش</button>
+    </div>
+    <div id="staffDuties" class="spane active"></div>
+    <div id="staffBep" class="spane"></div>
+    <div id="staffComm" class="spane"></div>
+  </section>
+
+  <!-- ================= پنل مدیر (با رمز) ================= -->
+  <section id="mgrPanel" style="display:none">
+    <div id="mgrLock" class="card lock-card">
+      <div class="ctitle" style="justify-content:center;border-bottom:none">🔒 ورود مدیر</div>
+      <p class="muted" style="margin-bottom:10px">برای مشاهده پنل مدیریت، رمز عبور را وارد کنید.</p>
+      <input class="inp" id="mgrPassInput" type="password" placeholder="رمز عبور" onkeydown="if(event.key==='Enter'){mgrLogin()}">
+      <div style="margin-top:10px"><button class="btn btn-p" onclick="mgrLogin()">ورود به پنل مدیر</button></div>
+      <div id="mgrPassErr" style="color:var(--danger);font-size:.78rem;margin-top:8px;font-weight:700"></div>
+    </div>
+
+    <div id="mgrContent" style="display:none">
+      <div class="mtabs">
+        <button class="mtab active" onclick="mgrTab('dash',this)">📊 داشبورد</button>
+        <button class="mtab" onclick="mgrTab('sales',this)">💵 فروش و پورسانت</button>
+        <button class="mtab" onclick="mgrTab('bep',this)">🎯 نقطه سر به سر</button>
+        <button class="mtab" onclick="mgrTab('duties',this)">📋 وظایف و نقش‌ها</button>
+        <button class="mtab" onclick="mgrTab('inv',this)">📦 انبار</button>
+        <button class="mtab" onclick="mgrTab('fin',this)">💳 مالی</button>
+        <button class="mtab" onclick="mgrTab('social',this)">📱 فضای مجازی</button>
+        <button class="mtab" onclick="mgrTab('excel',this)">📤 اکسل و داده</button>
+        <button class="mtab" onclick="lockManager()" style="margin-right:auto">🔒 قفل پنل</button>
+      </div>
+      <div id="mgrDash" class="mpane active"></div>
+      <div id="mgrSales" class="mpane"></div>
+      <div id="mgrBep" class="mpane"></div>
+      <div id="mgrDuties" class="mpane"></div>
+      <div id="mgrInv" class="mpane"></div>
+      <div id="mgrFin" class="mpane"></div>
+      <div id="mgrSocial" class="mpane"></div>
+      <div id="mgrExcel" class="mpane"></div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+<script>
+/* =========================================================
+   PART 2 — ابزارها، داده‌های پیش‌فرض، رمز و ذخیره‌سازی
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const clone = o => JSON.parse(JSON.stringify(o));
+function uid(p){ return p + Math.random().toString(36).slice(2,8); }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escA(s){ return esc(s).replace(/"/g,'&quot;'); }
+function toFa(n){ return Number(n||0).toLocaleString('fa-IR'); }
+function fmtT(n){ return toFa(Math.round(Number(n)||0)); }
+function num(v){ const n=parseFloat(String(v==null?'':v).replace(/[^\d.\-]/g,'')); return isNaN(n)?0:n; }
+function todayISO(off){ const d=new Date(); if(off) d.setDate(d.getDate()+off); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function curMonthISO(day){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(day).padStart(2,'0'); }
+function parseISO(s){ const p=String(s||'').split('-').map(Number); if(p.length<3||!p[0]) return new Date(); return new Date(p[0],p[1]-1,p[2]); }
+function startOfDay(d){ const x=new Date(d); x.setHours(0,0,0,0); return x; }
+function endOfDay(d){ const x=new Date(d); x.setHours(23,59,59,999); return x; }
+function startOfWeek(d){ const x=startOfDay(d); const diff=(x.getDay()+1)%7; x.setDate(x.getDate()-diff); return x; }
+function startOfMonth(d){ const x=new Date(d); x.setDate(1); return startOfDay(x); }
+function endOfMonth(d){ const x=new Date(d.getFullYear(), d.getMonth()+1, 0); return endOfDay(x); }
+function sameMonth(a,b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth(); }
+function D(list){ return list.map(t=>({id:uid('d'), text:t})); }
+
+/* ---------- نقش‌ها و وظایف ---------- */
+function defaultRoles(){
+  const seller = {
+    daily: D([
+      'پاسخگویی حضوری و تلفنی به مشتریان عمده',
+      'پیگیری سفارش‌های باز و معوق',
+      'معرفی کالای پرفروش و ست‌های ترکیبی',
+      'فروش مکمل و افزایش سبد خرید',
+      'کنترل برچسب قیمت و ویترین نمونه‌ها',
+      'کنترل چیدمان قفسه‌ها بر اساس پرفروش‌ها',
+      'ثبت دقیق فاکتور فروش در هلو',
+      'پیگیری دریافت وجه نقد، چک یا واریز',
+      'ثبت سفارش جدید در کارتابل پیگیری',
+      'تحویل و تطبیق صندوق پایان شیفت'
+    ]),
+    weekly: D([
+      'جمع‌بندی فروش هفته و مقایسه با هدف',
+      'پیگیری مشتریان بدون خرید بیش از ۱۴ روز',
+      'پیگیری مشتریان با تأخیر پرداخت بالای ۳۰ روز',
+      'معرفی ۵ مشتری جدید یا فرصت فروش',
+      'اعلام ۵ کالای کم‌فروش یا راکد به مدیر داخلی'
+    ]),
+    monthly: D([
+      'جلسه ارزیابی فروش و تعیین اهداف ماه بعد',
+      'تحلیل مشتریان جدید، فعال و راکد',
+      'تحلیل سبد خرید و فروش مکمل',
+      'گزارش فروش ماه با مدیر فروش'
+    ])
+  };
+
+  const salesMgr = {
+    daily: D([
+      'پاسخگویی حضوری و تلفنی به مشتریان عمده و VIP',
+      'پیگیری سفارش‌های باز و معوق',
+      'ثبت دقیق فاکتور فروش در هلو در صورت فروش مستقیم',
+      'پیگیری دریافت وجه نقد، چک یا واریز',
+      'تأیید تخفیف‌های غیرمتعارف',
+      'جلسه ۵ دقیقه‌ای صبحگاهی با فروشنده‌ها',
+      'کنترل حضور و آمادگی تیم فروش',
+      'نظارت بر ثبت صحیح فاکتورها در هلو',
+      'پیگیری فروش‌های ویژه',
+      'گزارش ۵ خطی پایان روز به مدیر داخلی'
+    ]),
+    weekly: D([
+      'جمع‌بندی فروش هفته تیم و مقایسه با هدف',
+      'پیگیری مشتریان بدون خرید بیش از ۱۴ روز',
+      'پیگیری مشتریان با تأخیر پرداخت بالای ۳۰ روز',
+      'معرفی ۵ مشتری جدید یا فرصت فروش',
+      'ارائه بازخورد فردی به فروشنده‌ها',
+      'جلسه هماهنگی فروش و انبار',
+      'بررسی نیاز سفارش مجدد پرفروش‌ها',
+      'بررسی تحقق چک‌لیست فروشنده‌ها'
+    ]),
+    monthly: D([
+      'گزارش جامع فروش ماه',
+      'جلسه ارزیابی فروش و اهداف ماه بعد',
+      'تحلیل مشتریان جدید، فعال و راکد',
+      'پیشنهاد کمپین فروش ماه بعد',
+      'بازبینی تخفیف‌ها و اصلاح الگوی فروش',
+      'گزارش رضایت مشتریان',
+      'پیشنهاد تخفیف برای کالای راکد',
+      'ارزیابی فروشنده‌ها بر اساس شاخص‌های عملکرد'
+    ])
+  };
+
+  const opsMgr = {
+    daily: D([
+      'کنترل ورود و خروج کالا و نظارت بر انباردار',
+      'ثبت خرید کالاها در هلو',
+      'کنترل صحت فاکتورها در هلو',
+      'تأیید تخفیف‌های غیرمتعارف',
+      'بررسی چک‌های سررسید روز',
+      'کنترل نقدینگی صندوق و ثبت وصولی‌ها',
+      'بروزرسانی کارتابل کارها',
+      'جلسه ۵ دقیقه‌ای صبحگاهی',
+      'کنترل حضور و آمادگی تیم',
+      'گزارش ۵ خطی پایان روز به مدیرعامل'
+    ]),
+    weekly: D([
+      'آپدیت نرخ کالاها در هلو',
+      'به‌روزرسانی طرف‌حساب‌ها',
+      'گزارش سنی بدهکاران و پیشنهاد وصول',
+      'مغایرت‌گیری انبار اقلام پرگردش با انباردار',
+      'گزارش مغایرت‌ها با علت ریشه‌ای',
+      'گزارش هفتگی یک‌صفحه‌ای به مدیرعامل',
+      'کنترل کارتابل و بستن موارد معوق',
+      'تسویه چک‌های دریافتی',
+      'بررسی تحقق چک‌لیست پرسنل',
+      'جلسه هماهنگی فروش و انبار'
+    ]),
+    monthly: D([
+      'محاسبه نقطه سر به سر فروشگاه و هر فروشنده',
+      'صدور فیش پورسانت فروش، سود و وصول',
+      'کنترل حقوق، اضافه‌کاری و لیست بیمه',
+      'تفکیک حساب شخصی از کسب‌وکار',
+      'پایش میانگین کارکرد بانکی برای تسهیلات',
+      'تهیه صورت‌های مالی و سود ناخالص',
+      'گزارش ارزش موجودی و کالای راکد',
+      'ثبت مغایرت‌ها و اصلاح با تأیید',
+      'گزارش جامع فروش ماه با مدیر فروش',
+      'جلسه ۱۵ دقیقه‌ای با مدیرعامل',
+      'ارزیابی پرسنل بر اساس شاخص‌های ماهانه',
+      'به‌روزرسانی رویه‌ها و مستندسازی'
+    ])
+  };
+
+  const warehouse = {
+    daily: D([
+      'ثبت رسید ورود کالا در هلو همان روز',
+      'صدور حواله خروج با موجودی کافی',
+      'کنترل نظم کارتن‌ها و رعایت ترتیب ورود و خروج',
+      'تحویل کالا به مشتری مطابق فاکتور',
+      'ثبت کسری، ضایعات یا خسارت حمل',
+      'کنترل موجودی اقلام نزدیک به اتمام'
+    ]),
+    weekly: D([
+      'شمارش کالاهای پرفروش و تطبیق با هلو',
+      'شمارش کالاهای کم‌فروش و تطبیق با هلو',
+      'گزارش کالای راکد بیش از ۶۰ روز',
+      'گزارش مغایرت‌ها با علت ریشه‌ای',
+      'بررسی نیاز سفارش مجدد پرفروش‌ها',
+      'جلسه هماهنگی فروش و انبار'
+    ]),
+    monthly: D([
+      'شمارش کامل انبار و صورت‌جلسه',
+      'ثبت مغایرت‌ها و اصلاح با تأیید',
+      'بازبینی چیدمان و آدرس کالاها در هلو',
+      'گزارش ارزش موجودی و کالای راکد'
+    ])
+  };
+
+  const contentMgr = {
+    daily: D([
+      'هماهنگی محتوای فردا با ادمین و عکاس',
+      'نظارت بر تقویم محتوایی و انتشار به‌موقع'
+    ]),
+    weekly: D([
+      'گزارش عملکرد فضای مجازی هفته',
+      'به‌روزرسانی تقویم محتوایی هفته بعد',
+      'ارسال پیامک هدفمند به مشتریان',
+      'برگزاری نظرسنجی یا مسابقه سبک'
+    ]),
+    monthly: D([
+      'گزارش جامع فضای مجازی',
+      'تحلیل ۵ محتوای پرتعامل و ۵ کم‌بازده',
+      'به‌روزرسانی بانک مخاطبین',
+      'پیشنهاد کمپین ماه بعد'
+    ])
+  };
+
+  const admin = {
+    daily: D([
+      'پاسخگویی به کامنت‌ها و دایرکت‌های اینستاگرام حداکثر تا ۲ ساعت',
+      'انتشار پست یا استوری طبق تقویم محتوایی',
+      'پیگیری سفارش‌های آنلاین اینستاگرام و ارجاع به فروش',
+      'ثبت آمار روزانه فضای مجازی',
+      'هماهنگی محتوای فردا با مدیر محتوا و عکاس'
+    ]),
+    weekly: D([
+      'گزارش عملکرد فضای مجازی هفته',
+      'ارسال پیامک هدفمند به مشتریان',
+      'برگزاری نظرسنجی یا مسابقه سبک'
+    ]),
+    monthly: D([
+      'گزارش جامع فضای مجازی',
+      'تحلیل ۵ محتوای پرتعامل و ۵ کم‌بازده',
+      'به‌روزرسانی بانک مخاطبین'
+    ])
+  };
+
+  const photo = {
+    daily: D([
+      'تهیه ۳۰ عکس روزانه از کالاهای جدید و پرفروش',
+      'ویرایش سریع تصاویر و بارگذاری در پوشه مشترک',
+      'پاسخگویی به مشتریان تلگرام و بله حداکثر تا ۲ ساعت',
+      'پیگیری سفارش‌های تلگرام و بله و ارجاع به فروش',
+      'هماهنگی محتوای فردا با مدیر محتوا و ادمین'
+    ]),
+    weekly: D([
+      'عکاسی از ست‌ها و ویترین فیزیکی فروشگاه',
+      'به‌روزرسانی تقویم محتوایی با مدیر محتوا',
+      'گزارش عملکرد پاسخگویی تلگرام و بله'
+    ]),
+    monthly: D([
+      'عکاسی از کالای راکد برای تخفیف‌فروشی',
+      'گزارش تعداد تصاویر تولیدشده و بازدهی با مدیر محتوا',
+      'تحلیل ۵ محتوای پرتعامل و ۵ کم‌بازده با ادمین و محتوا'
+    ])
+  };
+
+  return [
+    {id:'sales1', name:'خانم فراهانی', title:'فروشنده', kind:'sales', salary:35000000, overhead:10000000, target:1400000000, bepManual:0, duties:clone(seller)},
+    {id:'sales2', name:'خانم فیضی', title:'فروشنده', kind:'sales', salary:35000000, overhead:10000000, target:1400000000, bepManual:0, duties:clone(seller)},
+    {id:'salesmgr', name:'آقای صادقی', title:'مدیر فروش', kind:'salesmgr', salary:55000000, overhead:15000000, target:1400000000, bepManual:0, duties:clone(salesMgr)},
+    {id:'opsmgr', name:'آقای فراهانی', title:'مدیر داخلی و مالی', kind:'support', salary:55000000, overhead:15000000, target:0, bepManual:0, duties:clone(opsMgr)},
+    {id:'warehouse', name:'آقای ابراهیمی', title:'انباردار', kind:'support', salary:30000000, overhead:8000000, target:0, bepManual:0, duties:clone(warehouse)},
+    {id:'content', name:'آقای مرادی', title:'مدیر محتوا', kind:'support', salary:30000000, overhead:8000000, target:0, bepManual:0, duties:clone(contentMgr)},
+    {id:'admin', name:'ادمین فضای مجازی', title:'ادمین', kind:'support', salary:28000000, overhead:7000000, target:0, bepManual:0, duties:clone(admin)},
+    {id:'photo', name:'خانم کهریزی', title:'عکاس و پاسخگوی تلگرام/بله', kind:'support', salary:28000000, overhead:7000000, target:0, bepManual:0, duties:clone(photo)}
+  ];
+}
+
+/* فروش پیش‌فرض ۷ روز اخیر برای نمودار روند */
+function seedSalesLast7Days(){
+  const out=[];
+  const s1=[45,52,60,48,55,65,58];
+  const s2=[48,55,62,50,58,68,60];
+  const sm=[0,60,0,80,0,70,0];
+  for(let i=6;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const k=6-i;
+    if(s1[k]) out.push({id:uid('s'), date:iso, roleId:'sales1', amount:s1[k]*1000000});
+    if(s2[k]) out.push({id:uid('s'), date:iso, roleId:'sales2', amount:s2[k]*1000000});
+    if(sm[k]) out.push({id:uid('s'), date:iso, roleId:'salesmgr', amount:sm[k]*1000000});
+  }
+  return out;
+}
+
+function defaultState(){
+  const general = {
+    daily: D([
+      'حضور به‌موقع و انضباط کاری',
+      'شرکت در جلسه ۵ دقیقه‌ای صبحگاهی',
+      'استفاده از چک‌لیست پنل تیم و تیک‌زدن روزانه',
+      'ثبت دقیق کارها و گزارش شفاف',
+      'نظافت و نظم محیط کار',
+      'احترام به مشتری و پاسخ‌گویی حرفه‌ای',
+      'حفظ اطلاعات محرمانه مشتریان و قیمت‌ها',
+      'رعایت ممنوعیت خروج کالا بدون حواله',
+      'ارائه ایده‌های بهبود فرآیند'
+    ]),
+    weekly: D(['شرکت در جلسه هماهنگی هفته','مشارکت در کمپین‌های فروش و محتوایی']),
+    monthly: D(['شرکت در جلسه بازخورد ماهانه','مشارکت در نظرسنجی رضایت پرسنل'])
+  };
+
+  return {
+    lastResetDate: new Date().toDateString(),
+    config:{
+      fixedCost:2200000000,
+      grossMarginPct:22,
+      bepMode:'formula',
+      storeBEPManual:2200000000,
+      bepDivisor:3,
+      mgrPassword:'test1234',
+      tiers:[{to:1400000000,rate:2},{to:2100000000,rate:2.5},{to:null,rate:3}],
+      split:{monthly:88,team:4,seasonal:8},
+      teamActivation:90,
+      bonus:30000000,
+      bonusMinScore:70,
+      kpis:[
+        {id:'k1', label:'تحقق هدف فروش', weight:30},
+        {id:'k2', label:'تحقق چک‌لیست وظایف', weight:20},
+        {id:'k3', label:'دقت ثبت اسناد و فاکتور', weight:15},
+        {id:'k4', label:'نرخ وصول مطالبات', weight:15},
+        {id:'k5', label:'نظم، حضور و همکاری تیمی', weight:20}
+      ],
+      generalDuties: general
+    },
+    roles: defaultRoles(),
+    checked:{},
+    sales: seedSalesLast7Days(),
+    scores:{},
+    dashboard:{
+      cash:120000000,
+      inventory:[
+        {id:uid('i'), name:'جوراب ساق‌بلند نخی', cat:'top', book:480, phys:475, price:180000, salesMonth:420},
+        {id:uid('i'), name:'جوراب مچی طرح‌دار', cat:'top', book:390, phys:390, price:120000, salesMonth:350},
+        {id:uid('i'), name:'لباس زیر نخی ساده', cat:'top', book:210, phys:204, price:260000, salesMonth:180},
+        {id:uid('i'), name:'جوراب ورزشی ضخیم', cat:'top', book:180, phys:180, price:150000, salesMonth:160},
+        {id:uid('i'), name:'جوراب نیم‌ساق پنبه', cat:'low', book:120, phys:115, price:100000, salesMonth:20},
+        {id:uid('i'), name:'جوراب کودک طرح قدیمی', cat:'low', book:90, phys:88, price:75000, salesMonth:14},
+        {id:uid('i'), name:'ست فصلی کم‌فروش', cat:'low', book:40, phys:40, price:310000, salesMonth:4},
+        {id:uid('i'), name:'جوراب طرح قدیم', cat:'dead', book:140, phys:140, price:80000, salesMonth:0},
+        {id:uid('i'), name:'لباس زیر سایز خاص', cat:'dead', book:65, phys:65, price:180000, salesMonth:0}
+      ],
+      ar:[
+        {id:uid('a'), name:'پخش الف', type:'بدهکار', amount:45000000, days:35},
+        {id:uid('a'), name:'عمده ب', type:'بدهکار', amount:80000000, days:75},
+        {id:uid('a'), name:'تأمین‌کننده ج', type:'بستانکار', amount:60000000, days:20},
+        {id:uid('a'), name:'تأمین‌کننده د', type:'بستانکار', amount:32000000, days:65}
+      ],
+      payments:{cash:180000000, check:240000000, credit:150000000},
+      receipts:{cash:320000000, check:410000000},
+      social:{igFollowers:18500, igPosts:14, igReach:82000, tgMembers:3200, tgPosts:10, waMembers:1800, onlineSales:145000000}
+    }
+  };
+}
+
+/* ---------- ذخیره‌سازی ---------- */
+const STORAGE_KEY='mas_panel_v5';
+const THEME_KEY='mas_theme_v4';
+
+function normalize(s){
+  if(!s || !s.config) return s;
+  s.config.tiers = s.config.tiers || [{to:1400000000,rate:2},{to:2100000000,rate:2.5},{to:null,rate:3}];
+  s.config.split = s.config.split || {monthly:88,team:4,seasonal:8};
+  s.config.kpis = s.config.kpis || [];
+  if(!s.config.mgrPassword) s.config.mgrPassword='test1234';
+  if(!s.config.bepDivisor || +s.config.bepDivisor<1) s.config.bepDivisor=3;
+  s.config.generalDuties = s.config.generalDuties || {daily:[],weekly:[],monthly:[]};
+  ['daily','weekly','monthly'].forEach(k=>{ if(!Array.isArray(s.config.generalDuties[k])) s.config.generalDuties[k]=[]; });
+  s.dashboard = s.dashboard || {};
+  s.sales = s.sales || [];
+  s.scores = s.scores || {};
+  s.checked = s.checked || {};
+  (s.roles||[]).forEach(r=>{
+    r.duties = r.duties || {};
+    ['daily','weekly','monthly'].forEach(k=>{ if(!Array.isArray(r.duties[k])) r.duties[k]=[]; });
+  });
+  return s;
+}
+function loadState(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(raw){ const p=JSON.parse(raw); if(p && p.config && p.roles) return normalize(p); }
+  }catch(e){}
+  return defaultState();
+}
+let state = loadState();
+let mgrDutyRole = (state.roles && state.roles[0]) ? state.roles[0].id : 'general';
+
+function save(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){} }
+
+function autoDailyReset(){
+  const today=new Date().toDateString();
+  if(state.lastResetDate!==today){
+    Object.keys(state.checked).forEach(k=>{ if(k.split('|')[1]==='daily') delete state.checked[k]; });
+    state.lastResetDate=today;
+    save();
+  }
+}
+
+/* ---------- تم و توست ---------- */
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  const b=$('themeBtn'); if(b) b.textContent = t==='dark' ? '☀️' : '🌙';
+  localStorage.setItem(THEME_KEY,t);
+}
+function toggleTheme(){
+  const cur=document.documentElement.getAttribute('data-theme')||'light';
+  applyTheme(cur==='dark'?'light':'dark');
+  if($('mgrContent') && $('mgrContent').style.display!=='none') renderMgrAll();
+}
+function initTheme(){ applyTheme(localStorage.getItem(THEME_KEY)||'light'); }
+let toastTimer=null;
+function toast(msg, warn){
+  const el=$('toast'); if(!el) return;
+  el.textContent=msg; el.className='toast show'+(warn?' warn':'');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{ el.className='toast'; }, 3000);
+}
+
+/* ---------- تغییر پنل و تب‌ها ---------- */
+function switchMode(m){
+  const staff = m==='staff';
+  $('staffPanel').style.display = staff ? 'block' : 'none';
+  $('mgrPanel').style.display = staff ? 'none' : 'block';
+  $('modeStaff').classList.toggle('active', staff);
+  $('modeMgr').classList.toggle('active', !staff);
+  if(staff){
+    renderStaff();
+  } else {
+    if(sessionStorage.getItem('mas_mgr_unlocked')==='1'){
+      $('mgrLock').style.display='none';
+      $('mgrContent').style.display='block';
+      renderMgrAll();
+    } else {
+      $('mgrLock').style.display='block';
+      $('mgrContent').style.display='none';
+      $('mgrPassErr').textContent='';
+      const inp=$('mgrPassInput'); if(inp) inp.value='';
+    }
+  }
+}
+function mgrLogin(){
+  const inp=$('mgrPassInput');
+  const pass = state.config.mgrPassword || 'test1234';
+  if(inp && inp.value === pass){
+    sessionStorage.setItem('mas_mgr_unlocked','1');
+    $('mgrLock').style.display='none';
+    $('mgrContent').style.display='block';
+    if(inp) inp.value='';
+    $('mgrPassErr').textContent='';
+    renderMgrAll();
+  } else {
+    $('mgrPassErr').textContent='رمز عبور اشتباه است.';
+  }
+}
+function lockManager(){
+  sessionStorage.removeItem('mas_mgr_unlocked');
+  $('mgrLock').style.display='block';
+  $('mgrContent').style.display='none';
+  toast('پنل مدیر قفل شد');
+}
+function staffSub(tab, btn){
+  document.querySelectorAll('#staffPanel .subtab').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.querySelectorAll('.spane').forEach(p=>p.classList.remove('active'));
+  const map={duties:'staffDuties', bep:'staffBep', comm:'staffComm'};
+  const el=$(map[tab]); if(el) el.classList.add('active');
+  renderStaff();
+}
+function mgrTab(t, btn){
+  document.querySelectorAll('.mtab').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.querySelectorAll('.mpane').forEach(p=>p.classList.remove('active'));
+  const map={dash:'mgrDash', sales:'mgrSales', bep:'mgrBep', duties:'mgrDuties', inv:'mgrInv', fin:'mgrFin', social:'mgrSocial', excel:'mgrExcel'};
+  const el=$(map[t]); if(el) el.classList.add('active');
+  switch(t){
+    case 'dash': renderDash(); break;
+    case 'sales': renderMgrSales(); break;
+    case 'bep': renderMgrBep(); break;
+    case 'duties': renderMgrDuties(); break;
+    case 'inv': renderMgrInv(); break;
+    case 'fin': renderMgrFin(); break;
+    case 'social': renderMgrSocial(); break;
+    case 'excel': renderMgrExcel(); break;
+  }
+}
+
+/* ---------- JSON ---------- */
+function downloadJSON(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='mas-panel-data.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function uploadJSON(e){
+  const f=e.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=ev=>{
+    try{
+      const p=JSON.parse(ev.target.result);
+      if(p && p.config && p.roles){
+        state=normalize(p);
+        mgrDutyRole=state.roles[0] ? state.roles[0].id : 'general';
+        save();
+        fillRoleSelect();
+        renderStaff();
+        if($('mgrContent') && $('mgrContent').style.display!=='none') renderMgrAll();
+        toast('داده با موفقیت بارگذاری شد');
+      } else toast('ساختار فایل معتبر نیست', true);
+    }catch(err){ toast('خطا در خواندن فایل', true); }
+    e.target.value='';
+  };
+  rd.readAsText(f);
+}
+/* =========================================================
+   PART 3 — پنل پرسنل
+   ========================================================= */
+function fillRoleSelect(){
+  const sel=$('staffRoleSelect'); if(!sel) return;
+  const cur=sel.value;
+  sel.innerHTML='';
+  state.roles.forEach(r=>{
+    const o=document.createElement('option');
+    o.value=r.id;
+    o.textContent=r.name+' — '+r.title;
+    sel.appendChild(o);
+  });
+  if(cur && state.roles.some(r=>r.id===cur)) sel.value=cur;
+}
+function currentStaffRole(){
+  const sel=$('staffRoleSelect');
+  const id=sel ? sel.value : '';
+  return state.roles.find(r=>r.id===id) || state.roles[0];
+}
+function renderStaff(){
+  const role=currentStaffRole(); if(!role) return;
+  renderStaffDuties(role);
+  renderStaffBEP(role);
+  renderStaffComm(role);
+}
+
+/* ---------- چک‌لیست ---------- */
+function isChecked(roleId, sec, dutyId){
+  return state.checked[roleId+'|'+sec+'|'+dutyId] === true;
+}
+function toggleDuty(roleId, sec, dutyId, val){
+  const k=roleId+'|'+sec+'|'+dutyId;
+  if(val) state.checked[k]=true; else delete state.checked[k];
+  save();
+  const role=state.roles.find(r=>r.id===roleId);
+  if(role) renderStaffDuties(role);
+}
+function renderStaffDuties(role){
+  const box=$('staffDuties'); if(!box) return;
+  const g=state.config.generalDuties || {daily:[],weekly:[],monthly:[]};
+  const secs=[
+    {key:'daily', label:'📅 وظایف روزانه', items:[...(role.duties.daily||[]), ...(g.daily||[])]},
+    {key:'weekly', label:'🗓️ وظایف هفتگی', items:[...(role.duties.weekly||[]), ...(g.weekly||[])]},
+    {key:'monthly', label:'📆 وظایف ماهانه', items:[...(role.duties.monthly||[]), ...(g.monthly||[])]}
+  ];
+  let total=0, done=0;
+  secs.forEach(s=>s.items.forEach(d=>{ total++; if(isChecked(role.id,s.key,d.id)) done++; }));
+  const pct = total ? Math.round(done/total*100) : 0;
+  const dItems=secs[0].items;
+  const dDone=dItems.filter(d=>isChecked(role.id,'daily',d.id)).length;
+
+  let html='';
+  html+='<div class="card"><div class="ctitle">✅ چک‌لیست '+esc(role.name)+' <span class="badge">'+esc(role.title)+'</span></div>';
+  html+='<div class="progress"><div class="progress-bar"><div class="progress-fill" style="width:'+pct+'%"></div></div><span class="progress-txt">'+toFa(pct)+'٪</span></div>';
+  html+='<div class="muted">انجام‌شده: <strong>'+toFa(done)+'</strong> از <strong>'+toFa(total)+'</strong> مورد</div>';
+  html+='</div>';
+
+  if(dItems.length && dDone===dItems.length){
+    html+='<div class="banner">🎉 آفرین! همه وظایف روزانه انجام شد.</div>';
+  }
+
+  secs.forEach(s=>{
+    if(!s.items.length) return;
+    html+='<div class="card"><div class="ctitle">'+s.label+' <span class="badge">'+toFa(s.items.length)+' مورد</span></div>';
+    s.items.forEach(d=>{
+      const on=isChecked(role.id,s.key,d.id);
+      html+='<label class="duty-item'+(on?' checked':'')+'">';
+      html+='<input type="checkbox" '+(on?'checked':'')+' onchange="toggleDuty(\''+role.id+'\',\''+s.key+'\',\''+d.id+'\',this.checked)">';
+      html+='<span class="txt">'+esc(d.text)+'</span></label>';
+    });
+    html+='</div>';
+  });
+  box.innerHTML=html;
+}
+
+/* ---------- نقطه سر به سر ---------- */
+function storeBEP(){
+  const c=state.config;
+  if(c.bepMode==='manual') return +c.storeBEPManual||0;
+  const m=(+c.grossMarginPct||0)/100;
+  return m>0 ? (+c.fixedCost||0)/m : 0;
+}
+function roleBEP(role){
+  if(+role.bepManual>0) return +role.bepManual;
+  const div=+state.config.bepDivisor||3;
+  return storeBEP()/div;
+}
+function isCommissionRole(role){
+  return role && (role.kind==='sales' || role.kind==='salesmgr');
+}
+function monthSales(roleId, ref){
+  ref=ref||new Date();
+  let s=0;
+  state.sales.forEach(r=>{
+    if(r.roleId!==roleId) return;
+    const d=parseISO(r.date);
+    if(sameMonth(d,ref)) s+=+r.amount||0;
+  });
+  return s;
+}
+function renderStaffBEP(role){
+  const box=$('staffBep'); if(!box) return;
+  const store=storeBEP();
+  const div=+state.config.bepDivisor||3;
+  const rb=roleBEP(role);
+  const ms=monthSales(role.id);
+
+  let html='';
+  html+='<div class="kpi-grid">';
+  html+='<div class="kpi amber"><div class="lbl">نقطه سر به سر فروشگاه</div><div class="val">'+fmtT(store)+' تومان</div><div class="sub">ماهانه</div></div>';
+  html+='<div class="kpi green"><div class="lbl">فروش این ماه من</div><div class="val">'+fmtT(ms)+' تومان</div></div>';
+  html+='</div>';
+
+  if(isCommissionRole(role)){
+    const pct = rb>0 ? Math.round(ms/rb*100) : 0;
+    html+='<div class="card"><div class="ctitle">🎯 نقطه سر به سر من <span class="badge">'+esc(role.title)+'</span></div>';
+    html+='<div class="split-row"><span>نقطه سر به سر کل فروشگاه</span><strong>'+fmtT(store)+' تومان</strong></div>';
+    html+='<div class="split-row"><span>سهم هر نقش فروش (تقسیم بر '+toFa(div)+')</span><strong>'+fmtT(store/div)+' تومان</strong></div>';
+    if(+role.bepManual>0) html+='<div class="split-row"><span>مقدار دستی تعیین‌شده برای من</span><strong>'+fmtT(role.bepManual)+' تومان</strong></div>';
+    html+='<div class="split-row"><span>نقطه سر به سر من</span><strong>'+fmtT(rb)+' تومان</strong></div>';
+    html+='<div class="progress"><div class="progress-bar"><div class="progress-fill" style="width:'+Math.min(100,Math.max(0,pct))+'%"></div></div><span class="progress-txt">'+toFa(pct)+'٪</span></div>';
+    let msg='';
+    if(rb>0 && ms>=rb) msg='🎉 تبریک! به نقطه سر به سر رسیدی؛ از این به بعد فروش تو سودآور است.';
+    else if(pct>=60) msg='💪 نزدیک نقطه سر به سر هستی؛ ادامه بده.';
+    else msg='🎯 برای رسیدن به نقطه سر به سر باید بیشتر بفروشی.';
+    html+='<div class="muted">'+msg+'</div></div>';
+  } else {
+    html+='<div class="card"><div class="ctitle">🎯 نقش پشتیبان فروش</div><div class="muted">این نقش هدف فروش مستقیم ندارد؛ عملکرد شما در موفقیت تیم اثر دارد و پاداش عملکرد بر اساس شاخص‌های ماهانه محاسبه می‌شود.</div></div>';
+  }
+  box.innerHTML=html;
+}
+
+/* ---------- پورسانت و پاداش ---------- */
+function calcCommission(sales){
+  sales=+sales||0;
+  const tiers=(state.config.tiers||[]).slice().sort((a,b)=>{
+    const at=(a.to==null?Infinity:+a.to), bt=(b.to==null?Infinity:+b.to);
+    return at-bt;
+  });
+  let prev=0, total=0, parts=[];
+  for(let i=0;i<tiers.length;i++){
+    const t=tiers[i];
+    const to=(t.to==null?Infinity:+t.to);
+    if(sales>prev){
+      const portion=Math.min(sales,to)-prev;
+      if(portion>0){
+        const amt=portion*((+t.rate||0)/100);
+        total+=amt;
+        parts.push({from:prev, to:Math.min(sales,to), rate:+t.rate||0, amt:amt});
+      }
+    }
+    prev=to;
+    if(sales<=prev) break;
+  }
+  return {total:total, parts:parts};
+}
+function splitCommission(total){
+  const sp=state.config.split||{monthly:88,team:4,seasonal:8};
+  return {
+    monthly: total*(+sp.monthly||0)/100,
+    team: total*(+sp.team||0)/100,
+    seasonal: total*(+sp.seasonal||0)/100
+  };
+}
+function roleScore(roleId){
+  let s=0,w=0;
+  (state.config.kpis||[]).forEach(k=>{
+    const wt=+k.weight||0;
+    const sc=+state.scores[roleId+'|'+k.id]||0;
+    s+=sc*wt; w+=wt;
+  });
+  return w>0 ? s/w : 0;
+}
+function bonusShares(){
+  const min=+state.config.bonusMinScore||0;
+  const bonus=+state.config.bonus||0;
+  const arr=state.roles.map(r=>({id:r.id, score:roleScore(r.id)}));
+  const elig=arr.filter(x=>x.score>=min && x.score>0);
+  const sum=elig.reduce((a,b)=>a+b.score,0);
+  const map={};
+  elig.forEach(x=>{ map[x.id] = sum>0 ? bonus*x.score/sum : 0; });
+  const total=elig.reduce((a,x)=>a+(map[x.id]||0),0);
+  return {map:map, total:total};
+}
+function renderStaffComm(role){
+  const box=$('staffComm'); if(!box) return;
+  const ms=monthSales(role.id);
+  let html='';
+
+  if(isCommissionRole(role)){
+    const c=calcCommission(ms);
+    const sp=splitCommission(c.total);
+    html+='<div class="card"><div class="ctitle">💰 پورسانت من <span class="badge">فروش خالص هلو</span></div>';
+    html+='<div class="split-row"><span>فروش این ماه</span><strong>'+fmtT(ms)+' تومان</strong></div>';
+    if(c.parts.length){
+      html+='<div class="muted" style="margin:6px 0">محاسبه پلکانی:</div>';
+      c.parts.forEach(p=>{
+        html+='<div class="split-row"><span>'+fmtT(p.from)+' تا '+fmtT(p.to)+' با نرخ '+toFa(p.rate)+'٪</span><strong>'+fmtT(p.amt)+' تومان</strong></div>';
+      });
+    } else {
+      html+='<div class="muted">هنوز فروشی برای محاسبه پورسانت ثبت نشده است.</div>';
+    }
+    html+='<div class="split-row" style="margin-top:6px"><span>جمع پورسانت</span><strong>'+fmtT(c.total)+' تومان</strong></div>';
+    html+='<div class="split-row"><span>پرداخت ماهانه ('+toFa(state.config.split.monthly)+'٪)</span><strong>'+fmtT(sp.monthly)+' تومان</strong></div>';
+    html+='<div class="split-row"><span>سهم استخر تیمی ('+toFa(state.config.split.team)+'٪)</span><strong>'+fmtT(sp.team)+' تومان</strong></div>';
+    html+='<div class="split-row"><span>ذخیره فصلی و وصول مطالبات ('+toFa(state.config.split.seasonal)+'٪)</span><strong>'+fmtT(sp.seasonal)+' تومان</strong></div>';
+    html+='<div class="muted" style="margin-top:6px">ذخیره فصلی پس از تسویه مطالبات همان دوره پرداخت می‌شود.</div>';
+    html+='</div>';
+  } else {
+    html+='<div class="card"><div class="muted">نقش شما پورسانت فروش ندارد؛ پاداش عملکرد شما بر اساس شاخص‌ها محاسبه می‌شود.</div></div>';
+  }
+
+  const sc=roleScore(role.id);
+  const bs=bonusShares();
+  const share=bs.map[role.id]||0;
+
+  html+='<div class="card"><div class="ctitle">🏅 پاداش عملکرد <span class="badge">پاداش ماهانه '+fmtT(state.config.bonus)+' تومان</span></div>';
+  html+='<div class="split-row"><span>امتیاز وزنی من</span><strong>'+toFa(Math.round(sc))+' از ۱۰۰</strong></div>';
+  if(share>0){
+    html+='<div class="split-row"><span>سهم برآوردی من از پاداش</span><strong>'+fmtT(share)+' تومان</strong></div>';
+  } else {
+    html+='<div class="muted">برای دریافت پاداش باید حداقل امتیاز '+toFa(state.config.bonusMinScore)+' کسب شود.</div>';
+  }
+  html+='</div>';
+  box.innerHTML=html;
+}
+/* =========================================================
+   PART 4 — پنل مدیر: داشبورد + فروش و پورسانت + BEP
+   ========================================================= */
+function salesBetween(from, to, roleId){
+  let s=0;
+  state.sales.forEach(r=>{
+    const d=parseISO(r.date);
+    if(d>=from && d<=to && (!roleId || r.roleId===roleId)) s+=+r.amount||0;
+  });
+  return s;
+}
+function cssVar(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+function renderMgrAll(){
+  renderDash();
+  renderMgrSales();
+  renderMgrBep();
+  renderMgrDuties();
+  renderMgrInv();
+  renderMgrFin();
+  renderMgrSocial();
+  renderMgrExcel();
+}
+
+/* ---------- داشبورد ---------- */
+function renderDash(){
+  const box=$('mgrDash'); if(!box) return;
+  const now=new Date();
+  const todayS=salesBetween(startOfDay(now), endOfDay(now));
+  const weekS=salesBetween(startOfWeek(now), endOfDay(now));
+  const monthS=salesBetween(startOfMonth(now), endOfMonth(now));
+
+  const salesRoles=state.roles.filter(r=>isCommissionRole(r));
+  const totalTarget=salesRoles.reduce((a,r)=>a+(+r.target||0),0);
+  const ach= totalTarget>0 ? monthS/totalTarget*100 : 0;
+  const margin=(+state.config.grossMarginPct||0)/100;
+  const gross=monthS*margin;
+  const bep=storeBEP();
+  const cash=+state.dashboard.cash||0;
+  const inv=state.dashboard.inventory||[];
+  const invAcc= inv.length ? Math.round(inv.filter(x=>(+x.book||0)===(+x.phys||0)).length/inv.length*100) : 0;
+
+  let totalComm=0;
+  salesRoles.forEach(r=>{ totalComm += calcCommission(monthSales(r.id)).total; });
+  const sp=splitCommission(totalComm);
+  const teamActive = ach >= (+state.config.teamActivation||0);
+
+  let html='';
+  html+='<div class="card"><div class="ctitle">📊 داشبورد مدیریتی <span class="badge">فروش امروز/هفته/ماه</span></div>';
+  html+='<div class="kpi-grid">';
+
+  html+='<div class="kpi green"><div class="lbl">فروش امروز</div><div class="val">'+fmtT(todayS)+'</div><div class="sub">تومان</div></div>';
+  html+='<div class="kpi"><div class="lbl">فروش این هفته</div><div class="val">'+fmtT(weekS)+'</div><div class="sub">تومان</div></div>';
+  html+='<div class="kpi"><div class="lbl">فروش این ماه</div><div class="val">'+fmtT(monthS)+'</div><div class="sub">تومان</div></div>';
+  html+='<div class="kpi purple"><div class="lbl">تحقق هدف ماه</div><div class="val">'+toFa(Math.round(ach))+'٪</div><div class="sub">هدف: '+fmtT(totalTarget)+'</div></div>';
+  html+='<div class="kpi purple"><div class="lbl">سود ناخالص ماه</div><div class="val">'+fmtT(gross)+'</div><div class="sub">حاشیه '+toFa(state.config.grossMarginPct)+'٪</div></div>';
+  html+='<div class="kpi amber"><div class="lbl">نقطه سر به سر فروشگاه</div><div class="val">'+fmtT(bep)+'</div><div class="sub">'+(monthS>=bep && bep>0?'بالای سر به سر':'زیر سر به سر')+'</div></div>';
+  html+='<div class="kpi red"><div class="lbl">نقدینگی</div><div class="val">'+fmtT(cash)+'</div><div class="sub">تومان</div></div>';
+  html+='<div class="kpi green"><div class="lbl">دقت انبار</div><div class="val">'+toFa(invAcc)+'٪</div><div class="sub">'+toFa(inv.length)+' قلم</div></div>';
+  html+='<div class="kpi pink"><div class="lbl">جمع پورسانت ماه</div><div class="val">'+fmtT(totalComm)+'</div><div class="sub">پرداخت ماهانه: '+fmtT(sp.monthly)+'</div></div>';
+  html+='<div class="kpi pink"><div class="lbl">استخر تیمی</div><div class="val">'+fmtT(sp.team)+'</div><div class="sub">'+(teamActive?'فعال ✓':'غیرفعال (کمتر از '+toFa(state.config.teamActivation)+'٪ هدف تیم)')+'</div></div>';
+
+  html+='</div></div>';
+
+  html+='<div class="grid2">';
+  html+='<div class="card"><div class="ctitle">روند فروش ۷ روز اخیر</div><div class="chart-wrap"><canvas id="chartTrend"></canvas></div></div>';
+  html+='<div class="card"><div class="ctitle">تحقق هدف فروش پرسنل</div><div class="chart-wrap"><canvas id="chartAch"></canvas></div></div>';
+  html+='</div>';
+
+  /* alerts */
+  const alerts=[];
+  if(bep>0 && monthS<bep) alerts.push({level:'red', text:'فروش این ماه هنوز به نقطه سر به سر فروشگاه نرسیده است.'});
+  (state.dashboard.ar||[]).forEach(a=>{
+    if(a.type==='بدهکار' && (+a.days)>60) alerts.push({level:'red', text:'مطالبه «'+esc(a.name)+'» با '+toFa(a.days)+' روز تأخیر: '+fmtT(a.amount)+' تومان.'});
+  });
+  inv.forEach(it=>{
+    const diff=(+it.book||0)-(+it.phys||0);
+    if(Math.abs(diff)>5) alerts.push({level:'amber', text:'مغایرت انبار «'+esc(it.name)+'»: '+toFa(diff)+' واحد — ریسک '+fmtT(Math.abs(diff)*(+it.price||0))+' تومان.'});
+  });
+  salesRoles.forEach(r=>{
+    const ms=monthSales(r.id); const t=+r.target||0;
+    if(t>0 && ms/t<0.6) alerts.push({level:'amber', text:'تحقق هدف '+esc(r.name)+' کمتر از ۶۰٪ است.'});
+  });
+  if(!alerts.length) alerts.push({level:'blue', text:'هیچ هشدار بحرانی وجود ندارد. وضعیت مطلوب است.'});
+
+  html+='<div class="card"><div class="ctitle">🚨 هشدارها</div>';
+  alerts.slice(0,10).forEach(a=>{
+    html+='<div class="alert-item '+(a.level==='red'?'red':a.level==='blue'?'blue':'')+'">'+a.text+'</div>';
+  });
+  if(alerts.length>10) html+='<div class="muted">و '+(alerts.length-10)+' هشدار دیگر...</div>';
+  html+='</div>';
+
+  box.innerHTML=html;
+
+  /* charts */
+  const labels=[], vals=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date(now); d.setDate(d.getDate()-i);
+    labels.push(toFa(d.getDate()));
+    vals.push(salesBetween(startOfDay(d), endOfDay(d)));
+  }
+  drawLine('chartTrend', labels, vals, cssVar('--primary')||'#0f4c81');
+
+  const barLabels=salesRoles.map(r=>r.name);
+  const barVals=salesRoles.map(r=>{
+    const t=+r.target||0;
+    return t>0 ? Math.min(150, monthSales(r.id)/t*100) : 0;
+  });
+  drawBar('chartAch', barLabels, barVals);
+}
+
+function drawLine(id, labels, values, color){
+  const cv=$(id); if(!cv) return;
+  let parentW = cv.parentElement ? cv.parentElement.clientWidth : 0;
+  if(!parentW) parentW = 600;
+  cv.width=parentW; cv.height=200;
+  const ctx=cv.getContext('2d');
+  const W=cv.width, H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  const pad=42;
+  const grid=cssVar('--border')||'#e2e8f0';
+  const text=cssVar('--muted')||'#64748b';
+
+  ctx.strokeStyle=grid; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(pad,H-pad); ctx.lineTo(W-pad,H-pad); ctx.stroke();
+
+  const maxAll=Math.max.apply(null, values.concat([0]));
+  if(maxAll===0){
+    ctx.fillStyle=text; ctx.font='12px Vazirmatn'; ctx.textAlign='center';
+    ctx.fillText('فروشی در این بازه ثبت نشده', W/2, H/2);
+    return;
+  }
+  const max=maxAll;
+
+  const stepX=(W-pad*2)/Math.max(labels.length-1,1);
+
+  const grad=ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0, color+'55'); grad.addColorStop(1, color+'00');
+  ctx.beginPath();
+  values.forEach((v,i)=>{
+    const x=pad+i*stepX;
+    const y=H-pad-(v/max)*(H-pad*1.5);
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.lineTo(pad+(values.length-1)*stepX, H-pad);
+  ctx.lineTo(pad, H-pad);
+  ctx.closePath();
+  ctx.fillStyle=grad; ctx.fill();
+
+  ctx.strokeStyle=color; ctx.lineWidth=2.5;
+  ctx.beginPath();
+  values.forEach((v,i)=>{
+    const x=pad+i*stepX;
+    const y=H-pad-(v/max)*(H-pad*1.5);
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+
+  ctx.fillStyle=color;
+  values.forEach((v,i)=>{
+    const x=pad+i*stepX;
+    const y=H-pad-(v/max)*(H-pad*1.5);
+    ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fill();
+  });
+
+  ctx.fillStyle=text; ctx.font='10px Vazirmatn'; ctx.textAlign='center';
+  labels.forEach((l,i)=>{ ctx.fillText(l, pad+i*stepX, H-14); });
+}
+
+function drawBar(id, labels, values){
+  const cv=$(id); if(!cv) return;
+  let parentW = cv.parentElement ? cv.parentElement.clientWidth : 0;
+  if(!parentW) parentW = 600;
+  cv.width=parentW; cv.height=200;
+  const ctx=cv.getContext('2d');
+  const W=cv.width, H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  const pad=42;
+  const text=cssVar('--muted')||'#64748b';
+  const strong=cssVar('--text')||'#1e293b';
+
+  const maxAll=Math.max.apply(null, values.concat([0]));
+  if(maxAll===0){
+    ctx.fillStyle=text; ctx.font='12px Vazirmatn'; ctx.textAlign='center';
+    ctx.fillText('داده‌ای برای نمایش نیست', W/2, H/2);
+    return;
+  }
+  const max=maxAll;
+  const count=Math.max(values.length,1);
+  const barW=(W-pad*2)/count*0.6;
+  const gap=(W-pad*2)/count*0.4;
+  const primary=cssVar('--primary')||'#0f4c81';
+  const success=cssVar('--success')||'#16a34a';
+
+  values.forEach((v,i)=>{
+    const x=W-pad-(i+1)*(barW+gap)+gap/2;
+    const h=(v/max)*(H-pad*1.5);
+    const y=H-pad-h;
+    const grad=ctx.createLinearGradient(0,y,0,y+h);
+    if(i%2===0){ grad.addColorStop(0,primary); grad.addColorStop(1,primary+'99'); }
+    else { grad.addColorStop(0,success); grad.addColorStop(1,success+'99'); }
+    ctx.fillStyle=grad;
+    ctx.fillRect(x,y,barW,h);
+
+    ctx.fillStyle=strong; ctx.font='bold 10px Vazirmatn'; ctx.textAlign='center';
+    ctx.fillText(Math.round(v)+'٪', x+barW/2, y-5);
+    ctx.fillStyle=text; ctx.font='10px Vazirmatn';
+    ctx.fillText(labels[i]||'', x+barW/2, H-14);
+  });
+}
+
+/* ---------- فروش و پورسانت ---------- */
+function setTier(i, field, val){
+  const t=state.config.tiers[i]; if(!t) return;
+  if(field==='to') t.to = String(val).trim()==='' ? null : num(val);
+  else t.rate=num(val);
+  save(); renderMgrSales(); renderStaff();
+}
+function addTier(){ state.config.tiers.push({to:null, rate:0}); save(); renderMgrSales(); }
+function delTier(i){ state.config.tiers.splice(i,1); save(); renderMgrSales(); renderStaff(); }
+function setSplit(f, val){ state.config.split[f]=num(val); save(); renderMgrSales(); renderStaff(); }
+function setCommCfg(f, val){ state.config[f]=num(val); save(); renderMgrSales(); }
+function setKpiField(id, f, val){
+  const k=(state.config.kpis||[]).find(x=>x.id===id); if(!k) return;
+  if(f==='weight') k.weight=num(val); else k.label=val;
+  save(); renderMgrSales();
+}
+function addKpi(){ state.config.kpis.push({id:uid('k'), label:'شاخص جدید', weight:10}); save(); renderMgrSales(); }
+function delKpi(id){
+  state.config.kpis=(state.config.kpis||[]).filter(k=>k.id!==id);
+  Object.keys(state.scores).forEach(k=>{ if(k.endsWith('|'+id)) delete state.scores[k]; });
+  save(); renderMgrSales(); renderStaff();
+}
+function setScore(rid, kid, val){
+  state.scores[rid+'|'+kid] = Math.max(0, Math.min(100, num(val)));
+  save(); renderMgrSales();
+}
+function addSaleRec(){
+  const date=$('saleDate') ? $('saleDate').value : todayISO();
+  const roleId=$('saleRole') ? $('saleRole').value : '';
+  const amount=num($('saleAmount') ? $('saleAmount').value : 0);
+  if(!date || !roleId || amount<=0){ toast('تاریخ، نقش و مبلغ را کامل وارد کنید', true); return; }
+  state.sales.push({id:uid('s'), date:date, roleId:roleId, amount:amount});
+  save();
+  if($('saleAmount')) $('saleAmount').value='';
+  renderMgrSales(); renderStaff(); renderDash();
+  toast('فروش ثبت شد');
+}
+function delSaleRec(id){
+  state.sales=state.sales.filter(s=>s.id!==id);
+  save(); renderMgrSales(); renderStaff(); renderDash();
+}
+
+function renderMgrSales(){
+  const box=$('mgrSales'); if(!box) return;
+  const cfg=state.config;
+  const tiers=cfg.tiers||[];
+  const split=cfg.split||{monthly:0,team:0,seasonal:0};
+  const splitSum=(+split.monthly||0)+(+split.team||0)+(+split.seasonal||0);
+  const salesRoles=state.roles.filter(r=>isCommissionRole(r));
+
+  let html='';
+
+  /* tiers */
+  html+='<div class="card"><div class="ctitle">⚙️ پلکان پورسانت فروش <span class="badge">محاسبه حاشیه‌ای</span></div>';
+  html+='<div class="table-responsive"><table><thead><tr><th>از (تومان)</th><th>تا (تومان)</th><th>نرخ ٪</th><th>حذف</th></tr></thead><tbody>';
+  let prev=0;
+  tiers.forEach((t,i)=>{
+    const from=prev;
+    html+='<tr><td>'+fmtT(from)+'</td>';
+    html+='<td><input class="inp" type="number" value="'+(t.to==null?'':t.to)+'" placeholder="بی‌حد" onchange="setTier('+i+',\'to\',this.value)"></td>';
+    html+='<td><input class="inp" type="number" step="0.1" value="'+t.rate+'" onchange="setTier('+i+',\'rate\',this.value)"></td>';
+    html+='<td><button class="btn btn-r btn-s" onclick="delTier('+i+')">🗑</button></td></tr>';
+    prev = (t.to==null) ? prev : +t.to;
+  });
+  html+='</tbody></table></div>';
+  html+='<div class="row" style="margin-top:8px"><button class="btn btn-g" onclick="addTier()">➕ افزودن پله</button><span class="muted">پله آخر را بی‌سقف (خالی) بگذارید.</span></div>';
+  html+='</div>';
+
+  /* split */
+  html+='<div class="card"><div class="ctitle">🧩 تقسیم پورسانت</div><div class="grid2">';
+  html+='<div class="field"><label>پرداخت ماهانه ٪</label><input class="inp" type="number" value="'+(+split.monthly||0)+'" onchange="setSplit(\'monthly\',this.value)"></div>';
+  html+='<div class="field"><label>سهم استخر تیمی ٪</label><input class="inp" type="number" value="'+(+split.team||0)+'" onchange="setSplit(\'team\',this.value)"></div>';
+  html+='<div class="field"><label>ذخیره فصلی و وصول مطالبات ٪</label><input class="inp" type="number" value="'+(+split.seasonal||0)+'" onchange="setSplit(\'seasonal\',this.value)"></div>';
+  html+='<div class="field"><label>شرط فعال‌سازی استخر تیمی (٪ تحقق هدف تیم)</label><input class="inp" type="number" value="'+(+cfg.teamActivation||0)+'" onchange="setCommCfg(\'teamActivation\',this.value)"></div>';
+  html+='</div>';
+  html+='<div class="muted" style="margin-top:6px">جمع درصدها: <strong>'+toFa(splitSum)+'٪</strong>'+(splitSum!==100?' ⚠️ باید ۱۰۰ باشد':' ✓')+'</div>';
+  html+='</div>';
+
+  /* bonus config */
+  html+='<div class="card"><div class="ctitle">🏅 پاداش ماهانه</div><div class="grid2">';
+  html+='<div class="field"><label>مبلغ پاداش (تومان)</label><input class="inp" type="number" value="'+(+cfg.bonus||0)+'" onchange="setCommCfg(\'bonus\',this.value)"></div>';
+  html+='<div class="field"><label>حداقل امتیاز وزنی برای دریافت پاداش</label><input class="inp" type="number" value="'+(+cfg.bonusMinScore||0)+'" onchange="setCommCfg(\'bonusMinScore\',this.value)"></div>';
+  html+='</div></div>';
+
+  /* KPIs */
+  html+='<div class="card"><div class="ctitle">📌 شاخص‌های پاداش <span class="badge">جمع وزن‌ها ۱۰۰ پیشنهاد می‌شود</span></div>';
+  html+='<div class="table-responsive"><table><thead><tr><th>عنوان شاخص</th><th>وزن</th><th>حذف</th></tr></thead><tbody>';
+  (cfg.kpis||[]).forEach(k=>{
+    html+='<tr><td><input class="inp" value="'+escA(k.label)+'" onchange="setKpiField(\''+k.id+'\',\'label\',this.value)"></td>';
+    html+='<td><input class="inp" type="number" value="'+(+k.weight||0)+'" onchange="setKpiField(\''+k.id+'\',\'weight\',this.value)"></td>';
+    html+='<td><button class="btn btn-r btn-s" onclick="delKpi(\''+k.id+'\')">🗑</button></td></tr>';
+  });
+  html+='</tbody></table></div><div class="row" style="margin-top:8px"><button class="btn btn-g" onclick="addKpi()">➕ افزودن شاخص</button></div></div>';
+
+  /* sales entry */
+  html+='<div class="card"><div class="ctitle">🧾 ثبت فروش روزانه <span class="badge">مبنای داشبورد و پورسانت</span></div>';
+  html+='<div class="grid2">';
+  html+='<div class="field"><label>تاریخ</label><input class="inp" type="date" id="saleDate" value="'+todayISO()+'"></div>';
+  html+='<div class="field"><label>نقش</label><select class="inp" id="saleRole">';
+  state.roles.forEach(r=>{ html+='<option value="'+r.id+'">'+esc(r.name)+' — '+esc(r.title)+'</option>'; });
+  html+='</select></div>';
+  html+='<div class="field"><label>مبلغ فروش (تومان)</label><input class="inp" type="number" id="saleAmount" placeholder="مثلاً 250000000"></div>';
+  html+='</div>';
+  html+='<div class="row" style="margin-top:8px"><button class="btn btn-p" onclick="addSaleRec()">➕ ثبت فروش</button></div>';
+
+  const recs=state.sales.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  html+='<div class="table-responsive" style="margin-top:10px"><table><thead><tr><th>تاریخ</th><th>نقش</th><th>مبلغ (تومان)</th><th>حذف</th></tr></thead><tbody>';
+  recs.slice(0,80).forEach(r=>{
+    const role=state.roles.find(x=>x.id===r.roleId);
+    html+='<tr><td dir="ltr">'+esc(r.date)+'</td><td>'+esc(role?role.name:'—')+'</td><td>'+fmtT(r.amount)+'</td>';
+    html+='<td><button class="btn btn-r btn-s" onclick="delSaleRec(\''+r.id+'\')">🗑</button></td></tr>';
+  });
+  html+='</tbody></table></div>';
+  if(recs.length>80) html+='<div class="muted">فقط ۸۰ رکورد آخر نمایش داده شده است.</div>';
+  html+='</div>';
+
+  /* commission table */
+  html+='<div class="card"><div class="ctitle">💰 پورسانت ماه جاری</div><div class="table-responsive"><table>';
+  html+='<thead><tr><th>نقش</th><th>فروش ماه</th><th>هدف</th><th>تحقق</th><th>پورسانت کل</th><th>ماهانه</th><th>تیمی</th><th>ذخیره فصلی</th></tr></thead><tbody>';
+  salesRoles.forEach(r=>{
+    const ms=monthSales(r.id);
+    const c=calcCommission(ms);
+    const sp=splitCommission(c.total);
+    const t=+r.target||0;
+    const ach=t>0?Math.round(ms/t*100):0;
+    html+='<tr><td style="font-weight:700">'+esc(r.name)+'</td><td>'+fmtT(ms)+'</td><td>'+fmtT(t)+'</td><td>'+toFa(ach)+'٪</td>';
+    html+='<td style="font-weight:800;color:var(--success)">'+fmtT(c.total)+'</td><td>'+fmtT(sp.monthly)+'</td><td>'+fmtT(sp.team)+'</td><td>'+fmtT(sp.seasonal)+'</td></tr>';
+  });
+  html+='</tbody></table></div></div>';
+
+  /* bonus table */
+  const bs=bonusShares();
+  html+='<div class="card"><div class="ctitle">🏅 ارزیابی شاخص‌ها و توزیع پاداش <span class="badge">امتیاز ۰ تا ۱۰۰</span></div>';
+  html+='<div class="table-responsive"><table><thead><tr><th>نقش</th>';
+  (cfg.kpis||[]).forEach(k=>{ html+='<th>'+esc(k.label)+'<br><small>'+toFa(k.weight)+'٪</small></th>'; });
+  html+='<th>امتیاز وزنی</th><th>پاداش</th></tr></thead><tbody>';
+  state.roles.forEach(r=>{
+    html+='<tr><td style="font-weight:700">'+esc(r.name)+'</td>';
+    (cfg.kpis||[]).forEach(k=>{
+      const val=+state.scores[r.id+'|'+k.id]||0;
+      html+='<td><input class="inp" type="number" min="0" max="100" value="'+val+'" onchange="setScore(\''+r.id+'\',\''+k.id+'\',this.value)"></td>';
+    });
+    const sc=roleScore(r.id);
+    const sh=bs.map[r.id]||0;
+    html+='<td style="font-weight:800">'+toFa(Math.round(sc))+'</td>';
+    html+='<td style="font-weight:800;color:var(--accent-2)">'+(sh?fmtT(sh):'—')+'</td></tr>';
+  });
+  html+='</tbody></table></div>';
+  html+='<div class="muted" style="margin-top:6px">حداقل امتیاز برای پاداش: '+toFa(cfg.bonusMinScore)+' | جمع سهم‌های تخصیص‌یافته: '+fmtT(bs.total)+' از '+fmtT(cfg.bonus)+' تومان</div>';
+  html+='</div>';
+
+  box.innerHTML=html;
+}
+
+/* ---------- BEP config ---------- */
+function setBepCfg(field, val){
+  if(field==='bepMode') state.config[field]=val;
+  else state.config[field]=num(val);
+  save(); renderMgrBep(); renderStaff(); renderDash();
+}
+function renderMgrBep(){
+  const box=$('mgrBep'); if(!box) return;
+  const c=state.config;
+  const div=+c.bepDivisor||3;
+  let html='';
+  html+='<div class="card"><div class="ctitle">⚙️ تنظیمات نقطه سر به سر فروشگاه</div><div class="grid2">';
+  html+='<div class="field"><label>روش محاسبه فروشگاه</label><select class="inp" onchange="setBepCfg(\'bepMode\',this.value)">';
+  html+='<option value="formula"'+(c.bepMode==='formula'?' selected':'')+'>فرمول: هزینه ثابت ÷ حاشیه سود</option>';
+  html+='<option value="manual"'+(c.bepMode==='manual'?' selected':'')+'>دستی</option>';
+  html+='</select></div>';
+  html+='<div class="field"><label>هزینه ثابت ماهانه (تومان)</label><input class="inp" type="number" value="'+(+c.fixedCost||0)+'" onchange="setBepCfg(\'fixedCost\',this.value)"></div>';
+  html+='<div class="field"><label>درصد حاشیه سود فروشگاه</label><input class="inp" type="number" step="0.5" value="'+(+c.grossMarginPct||0)+'" onchange="setBepCfg(\'grossMarginPct\',this.value)"></div>';
+  html+='<div class="field"><label>نقطه سر به سر دستی فروشگاه (تومان)</label><input class="inp" type="number" value="'+(+c.storeBEPManual||0)+'" onchange="setBepCfg(\'storeBEPManual\',this.value)"></div>';
+  html+='<div class="field"><label>تقسیم نقطه سر به سر کل بین نقش‌های فروش (پیش‌فرض ۳)</label><input class="inp" type="number" min="1" value="'+div+'" onchange="setBepCfg(\'bepDivisor\',this.value)"></div>';
+  html+='</div>';
+  html+='<div class="split-row" style="margin-top:8px"><span>نقطه سر به سر فعلی فروشگاه</span><strong>'+fmtT(storeBEP())+' تومان</strong></div>';
+  html+='<div class="split-row"><span>سهم هر نقش فروش (تقسیم بر '+toFa(div)+')</span><strong>'+fmtT(storeBEP()/div)+' تومان</strong></div>';
+  html+='<div class="muted">روش پیش‌فرض: نقطه سر به سر هر نقش فروش = نقطه سر به سر کل ÷ '+toFa(div)+'. در صورت نیاز برای هر نقش مقدار دستی هم می‌توان ثبت کرد.</div>';
+  html+='</div>';
+
+  html+='<div class="card"><div class="ctitle">👥 نقطه سر به سر نقش‌ها</div>';
+  html+='<div class="table-responsive"><table><thead><tr><th>نقش</th><th>عنوان</th><th>BEP دستی</th><th>BEP محاسبه‌شده</th><th>فروش این ماه</th><th>وضعیت</th></tr></thead><tbody>';
+  state.roles.forEach(r=>{
+    const rb=roleBEP(r);
+    const ms=monthSales(r.id);
+    const ach= rb>0 ? Math.round(ms/rb*100) : 0;
+    let st='<span class="badge">پشتیبان</span>';
+    if(isCommissionRole(r)){
+      st = (rb>0 && ms>=rb) ? '<span style="color:var(--success);font-weight:800">سر به سر ✓</span>' : '<span style="color:var(--danger);font-weight:800">'+toFa(ach)+'٪ از BEP</span>';
+    }
+    html+='<tr><td style="font-weight:700">'+esc(r.name)+'</td><td>'+esc(r.title)+'</td>';
+    html+='<td><input class="inp" type="number" value="'+(+r.bepManual||0)+'" placeholder="0=خودکار" onchange="setRoleField(\''+r.id+'\',\'bepManual\',this.value)"></td>';
+    html+='<td style="font-weight:800">'+fmtT(rb)+'</td><td>'+fmtT(ms)+'</td><td>'+st+'</td></tr>';
+  });
+  html+='</tbody></table></div></div>';
+  box.innerHTML=html;
+}
+/* =========================================================
+   PART 5 — ویرایش وظایف/نقش‌ها، انبار، مالی، فضای مجازی، اکسل، init
+   ========================================================= */
+
+/* ---------- ویرایش وظایف و نقش‌ها ---------- */
+function dutyCtx(key){
+  if(key==='general') return {obj:state.config.generalDuties, isGeneral:true};
+  const role=state.roles.find(r=>r.id===key);
+  return role ? {obj:role.duties, isGeneral:false, role:role} : null;
+}
+function setDutyRole(v){ mgrDutyRole=v; renderMgrDuties(); }
+function editDutyText(key, sec, id, val){
+  const c=dutyCtx(key); if(!c) return;
+  const it=(c.obj[sec]||[]).find(d=>d.id===id); if(!it) return;
+  it.text=val;
+  save(); renderStaff();
+}
+function delDuty(key, sec, id){
+  const c=dutyCtx(key); if(!c) return;
+  c.obj[sec]=(c.obj[sec]||[]).filter(d=>d.id!==id);
+  Object.keys(state.checked).forEach(k=>{
+    const p=k.split('|');
+    if(p[1]===sec && p[2]===id) delete state.checked[k];
+  });
+  save(); renderMgrDuties(); renderStaff();
+}
+function addDuty(key, sec){
+  const inp=$('addInput_'+sec);
+  const val=(inp && inp.value || '').trim();
+  if(!val){ toast('متن وظیفه را وارد کنید', true); return; }
+  const c=dutyCtx(key); if(!c) return;
+  c.obj[sec]=c.obj[sec]||[];
+  c.obj[sec].push({id:uid('d'), text:val});
+  save();
+  if(inp) inp.value='';
+  renderMgrDuties(); renderStaff();
+}
+function setRoleField(id, field, val){
+  const r=state.roles.find(x=>x.id===id); if(!r) return;
+  if(['salary','overhead','target','bepManual'].indexOf(field)>-1) r[field]=num(val);
+  else r[field]=val;
+  save();
+  fillRoleSelect();
+  renderMgrBep();
+  renderMgrDuties();
+  renderStaff();
+  renderDash();
+}
+function addRole(){
+  const id=uid('r');
+  state.roles.push({
+    id:id, name:'نقش جدید', title:'پست', kind:'support',
+    salary:0, overhead:0, target:0, bepManual:0,
+    duties:{daily:[], weekly:[], monthly:[]}
+  });
+  mgrDutyRole=id;
+  save(); fillRoleSelect(); renderMgrDuties(); renderStaff(); renderMgrBep();
+}
+function delRole(id){
+  if(state.roles.length<=1){ toast('حداقل یک نقش باید بماند', true); return; }
+  if(!confirm('حذف این نقش و وظایفش؟')) return;
+  state.roles=state.roles.filter(r=>r.id!==id);
+  Object.keys(state.checked).forEach(k=>{ if(k.indexOf(id+'|')===0) delete state.checked[k]; });
+  Object.keys(state.scores).forEach(k=>{ if(k.indexOf(id+'|')===0) delete state.scores[k]; });
+  state.sales=state.sales.filter(s=>s.roleId!==id);
+  mgrDutyRole=state.roles[0].id;
+  save(); fillRoleSelect(); renderMgrDuties(); renderStaff(); renderMgrBep(); renderDash();
+}
+
+function renderMgrDuties(){
+  const box=$('mgrDuties'); if(!box) return;
+  if(!mgrDutyRole || (mgrDutyRole!=='general' && !state.roles.some(r=>r.id===mgrDutyRole))){
+    mgrDutyRole = state.roles[0] ? state.roles[0].id : 'general';
+  }
+  const isGen = mgrDutyRole==='general';
+  const role = isGen ? null : state.roles.find(r=>r.id===mgrDutyRole);
+  const obj = isGen ? state.config.generalDuties : (role ? role.duties : {daily:[],weekly:[],monthly:[]});
+
+  let html='';
+  html+='<div class="card"><div class="ctitle">📋 ویرایش وظایف نقش‌ها</div>';
+  html+='<div class="row"><label class="muted" style="font-weight:700">انتخاب نقش:</label>';
+  html+='<select class="inp" style="max-width:300px" onchange="setDutyRole(this.value)">';
+  html+='<option value="general"'+(isGen?' selected':'')+'>وظایف عمومی (همه نقش‌ها)</option>';
+  state.roles.forEach(r=>{
+    html+='<option value="'+r.id+'"'+(mgrDutyRole===r.id?' selected':'')+'>'+esc(r.name)+' — '+esc(r.title)+'</option>';
+  });
+  html+='</select>';
+  html+='<button class="btn btn-g" onclick="addRole()">➕ نقش جدید</button>';
+  if(!isGen && role) html+='<button class="btn btn-r" onclick="delRole(\''+mgrDutyRole+'\')">🗑 حذف نقش</button>';
+  html+='</div>';
+
+  if(!isGen && role){
+    html+='<div class="grid2" style="margin-top:10px">';
+    html+='<div class="field"><label>نام</label><input class="inp" value="'+escA(role.name)+'" onchange="setRoleField(\''+role.id+'\',\'name\',this.value)"></div>';
+    html+='<div class="field"><label>عنوان شغلی</label><input class="inp" value="'+escA(role.title)+'" onchange="setRoleField(\''+role.id+'\',\'title\',this.value)"></div>';
+    html+='<div class="field"><label>نوع نقش</label><select class="inp" onchange="setRoleField(\''+role.id+'\',\'kind\',this.value)">';
+    html+='<option value="sales"'+(role.kind==='sales'?' selected':'')+'>فروشنده (پورسانت‌دار)</option>';
+    html+='<option value="salesmgr"'+(role.kind==='salesmgr'?' selected':'')+'>مدیر فروش (پورسانت‌دار)</option>';
+    html+='<option value="support"'+(role.kind==='support'?' selected':'')+'>پشتیبان (بدون پورسانت)</option>';
+    html+='</select></div>';
+    html+='<div class="field"><label>هدف فروش ماهانه (تومان)</label><input class="inp" type="number" value="'+(+role.target||0)+'" onchange="setRoleField(\''+role.id+'\',\'target\',this.value)"></div>';
+    html+='</div>';
+  }
+  html+='</div>';
+
+  const secs=[{k:'daily',l:'📅 روزانه'},{k:'weekly',l:'🗓️ هفتگی'},{k:'monthly',l:'📆 ماهانه'}];
+  secs.forEach(s=>{
+    html+='<div class="card"><div class="ctitle">'+s.l+' <span class="badge">'+toFa((obj[s.k]||[]).length)+' مورد</span></div>';
+    (obj[s.k]||[]).forEach(d=>{
+      html+='<div class="row" style="margin-bottom:6px">';
+      html+='<input class="inp" style="flex:1" value="'+escA(d.text)+'" onchange="editDutyText(\''+mgrDutyRole+'\',\''+s.k+'\',\''+d.id+'\',this.value)">';
+      html+='<button class="btn btn-r btn-s" onclick="delDuty(\''+mgrDutyRole+'\',\''+s.k+'\',\''+d.id+'\')">🗑</button>';
+      html+='</div>';
+    });
+    html+='<div class="row" style="margin-top:6px">';
+    html+='<input class="inp" style="flex:1" id="addInput_'+s.k+'" placeholder="افزودن وظیفه جدید...">';
+    html+='<button class="btn btn-p" onclick="addDuty(\''+mgrDutyRole+'\',\''+s.k+'\')">➕ افزودن</button>';
+    html+='</div></div>';
+  });
+
+  box.innerHTML=html;
+}
+
+/* ---------- انبار ---------- */
+function setInvField(i, field, val){
+  const it=(state.dashboard.inventory||[])[i]; if(!it) return;
+  if(['book','phys','price','salesMonth'].indexOf(field)>-1) it[field]=num(val);
+  else it[field]=val;
+  save(); renderMgrInv(); renderDash();
+}
+function addInv(){
+  state.dashboard.inventory=state.dashboard.inventory||[];
+  state.dashboard.inventory.push({id:uid('i'), name:'کالای جدید', cat:'top', book:0, phys:0, price:0, salesMonth:0});
+  save(); renderMgrInv(); renderDash();
+}
+function delInv(i){
+  state.dashboard.inventory.splice(i,1);
+  save(); renderMgrInv(); renderDash();
+}
+function renderMgrInv(){
+  const box=$('mgrInv'); if(!box) return;
+  const inv=state.dashboard.inventory||[];
+  let totalRisk=0, match=0;
+  inv.forEach(it=>{
+    const d=Math.abs((+it.book||0)-(+it.phys||0));
+    totalRisk += d*(+it.price||0);
+    if((+it.book||0)===(+it.phys||0)) match++;
+  });
+  const acc= inv.length ? Math.round(match/inv.length*100) : 0;
+
+  let html='';
+  html+='<div class="kpi-grid">';
+  html+='<div class="kpi green"><div class="lbl">تعداد اقلام</div><div class="val">'+toFa(inv.length)+'</div></div>';
+  html+='<div class="kpi"><div class="lbl">دقت انبار</div><div class="val">'+toFa(acc)+'٪</div></div>';
+  html+='<div class="kpi red"><div class="lbl">ریسک ریالی مغایرت</div><div class="val">'+fmtT(totalRisk)+'</div><div class="sub">تومان</div></div>';
+  html+='</div>';
+
+  html+='<div class="card"><div class="ctitle">📦 کالاها و مغایرت <span class="badge">پرفروش / کم‌فروش / راکد</span></div>';
+  html+='<div class="table-responsive"><table><thead><tr><th>#</th><th>نام کالا</th><th>دسته</th><th>هلو</th><th>فیزیکی</th><th>مغایرت</th><th>فروش ماه</th><th>پوشش ٪</th><th>قیمت واحد</th><th>ریسک</th><th>حذف</th></tr></thead><tbody>';
+  inv.forEach((it,i)=>{
+    const diff=(+it.book||0)-(+it.phys||0);
+    const cov=(+it.book||0)>0 ? Math.min(999, ((+it.salesMonth||0)/(+it.book||0))*100) : 0;
+    const risk=Math.abs(diff)*(+it.price||0);
+    html+='<tr><td>'+(i+1)+'</td>';
+    html+='<td><input class="inp" style="min-width:140px;text-align:right" value="'+escA(it.name)+'" onchange="setInvField('+i+',\'name\',this.value)"></td>';
+    html+='<td><select class="inp" onchange="setInvField('+i+',\'cat\',this.value)">';
+    ['top','low','dead'].forEach(c=>{
+      const l = c==='top'?'پرفروش':(c==='low'?'کم‌فروش':'راکد');
+      html+='<option value="'+c+'"'+(it.cat===c?' selected':'')+'>'+l+'</option>';
+    });
+    html+='</select></td>';
+    html+='<td><input class="inp" type="number" value="'+(+it.book||0)+'" onchange="setInvField('+i+',\'book\',this.value)"></td>';
+    html+='<td><input class="inp" type="number" value="'+(+it.phys||0)+'" onchange="setInvField('+i+',\'phys\',this.value)"></td>';
+    html+='<td style="font-weight:800;color:'+(diff===0?'var(--success)':'var(--danger)')+'">'+(diff===0?'۰':toFa(diff))+'</td>';
+    html+='<td><input class="inp" type="number" value="'+(+it.salesMonth||0)+'" onchange="setInvField('+i+',\'salesMonth\',this.value)"></td>';
+    html+='<td>'+toFa(Math.round(cov))+'٪</td>';
+    html+='<td><input class="inp" type="number" value="'+(+it.price||0)+'" onchange="setInvField('+i+',\'price\',this.value)"></td>';
+    html+='<td style="color:'+(risk===0?'var(--success)':'var(--danger)')+';font-weight:800">'+fmtT(risk)+'</td>';
+    html+='<td><button class="btn btn-r btn-s" onclick="delInv('+i+')">🗑</button></td></tr>';
+  });
+  html+='</tbody></table></div>';
+  html+='<div class="row" style="margin-top:8px"><button class="btn btn-g" onclick="addInv()">➕ افزودن کالا</button></div>';
+  html+='</div>';
+
+  box.innerHTML=html;
+}
+
+/* ---------- مالی ---------- */
+function setFin(path, val){
+  const p=String(path).split('.');
+  if(!state.dashboard[p[0]]) state.dashboard[p[0]]={};
+  state.dashboard[p[0]][p[1]]=num(val);
+  save(); renderMgrFin(); renderDash();
+}
+function setCash(val){ state.dashboard.cash=num(val); save(); renderMgrFin(); renderDash(); }
+function setAR(i, field, val){
+  const it=(state.dashboard.ar||[])[i]; if(!it) return;
+  if(field==='amount' || field==='days') it[field]=num(val); else it[field]=val;
+  save(); renderMgrFin(); renderDash();
+}
+function addAR(){
+  state.dashboard.ar=state.dashboard.ar||[];
+  state.dashboard.ar.push({id:uid('a'), name:'طرف‌حساب جدید', type:'بدهکار', amount:0, days:0});
+  save(); renderMgrFin(); renderDash();
+}
+function delAR(i){
+  state.dashboard.ar.splice(i,1);
+  save(); renderMgrFin(); renderDash();
+}
+function renderMgrFin(){
+  const box=$('mgrFin'); if(!box) return;
+  const d=state.dashboard;
+  const pay=d.payments||{cash:0,check:0,credit:0};
+  const rec=d.receipts||{cash:0,check:0};
+  const ar=d.ar||[];
+
+  let html='';
+  html+='<div class="grid2">';
+
+  html+='<div class="card"><div class="ctitle">💸 پرداخت به تأمین‌کننده</div>';
+  html+='<div class="split-row"><span>نقد</span><span><input class="inp" style="max-width:150px" type="number" value="'+(+pay.cash||0)+'" onchange="setFin(\'payments.cash\',this.value)"></span></div>';
+  html+='<div class="split-row"><span>چک</span><span><input class="inp" style="max-width:150px" type="number" value="'+(+pay.check||0)+'" onchange="setFin(\'payments.check\',this.value)"></span></div>';
+  html+='<div class="split-row"><span>نسیه</span><span><input class="inp" style="max-width:150px" type="number" value="'+(+pay.credit||0)+'" onchange="setFin(\'payments.credit\',this.value)"></span></div>';
+  html+='<div class="split-row"><span>جمع</span><strong>'+fmtT((+pay.cash||0)+(+pay.check||0)+(+pay.credit||0))+' تومان</strong></div>';
+  html+='</div>';
+
+  html+='<div class="card"><div class="ctitle">📥 دریافتی از مشتریان</div>';
+  html+='<div class="split-row"><span>نقد</span><span><input class="inp" style="max-width:150px" type="number" value="'+(+rec.cash||0)+'" onchange="setFin(\'receipts.cash\',this.value)"></span></div>';
+  html+='<div class="split-row"><span>چک</span><span><input class="inp" style="max-width:150px" type="number" value="'+(+rec.check||0)+'" onchange="setFin(\'receipts.check\',this.value)"></span></div>';
+  html+='<div class="split-row"><span>جمع</span><strong>'+fmtT((+rec.cash||0)+(+rec.check||0))+' تومان</strong></div>';
+  html+='</div>';
+
+  html+='<div class="card"><div class="ctitle">💵 نقدینگی</div>';
+  html+='<div class="split-row"><span>موجودی نقد و بانک</span><span><input class="inp" style="max-width:150px" type="number" value="'+(+d.cash||0)+'" onchange="setCash(this.value)"></span></div>';
+  html+='<div class="split-row"><span>جمع</span><strong>'+fmtT(+d.cash||0)+' تومان</strong></div>';
+  html+='</div>';
+
+  html+='</div>';
+
+  html+='<div class="card"><div class="ctitle">🤝 طرف‌حساب‌ها <span class="badge">بدهکاران و بستانکاران</span></div>';
+  html+='<div class="table-responsive"><table><thead><tr><th>نام</th><th>نوع</th><th>مبلغ (تومان)</th><th>روز تأخیر</th><th>وضعیت</th><th>حذف</th></tr></thead><tbody>';
+  ar.forEach((a,i)=>{
+    let st='<span style="color:var(--success);font-weight:700">عادی</span>';
+    if((+a.days)>60) st='<span style="color:var(--danger);font-weight:700">بحرانی</span>';
+    else if((+a.days)>30) st='<span style="color:var(--warning);font-weight:700">نیاز به پیگیری</span>';
+    html+='<tr>';
+    html+='<td><input class="inp" style="min-width:120px;text-align:right" value="'+escA(a.name)+'" onchange="setAR('+i+',\'name\',this.value)"></td>';
+    html+='<td><select class="inp" onchange="setAR('+i+',\'type\',this.value)">';
+    html+='<option value="بدهکار"'+(a.type==='بدهکار'?' selected':'')+'>بدهکار</option>';
+    html+='<option value="بستانکار"'+(a.type==='بستانکار'?' selected':'')+'>بستانکار</option>';
+    html+='</select></td>';
+    html+='<td><input class="inp" type="number" value="'+(+a.amount||0)+'" onchange="setAR('+i+',\'amount\',this.value)"></td>';
+    html+='<td><input class="inp" type="number" value="'+(+a.days||0)+'" onchange="setAR('+i+',\'days\',this.value)"></td>';
+    html+='<td>'+st+'</td>';
+    html+='<td><button class="btn btn-r btn-s" onclick="delAR('+i+')">🗑</button></td></tr>';
+  });
+  html+='</tbody></table></div>';
+  html+='<div class="row" style="margin-top:8px"><button class="btn btn-g" onclick="addAR()">➕ افزودن طرف‌حساب</button></div>';
+  html+='</div>';
+
+  box.innerHTML=html;
+}
+
+/* ---------- فضای مجازی ---------- */
+function setSoc(field, val){
+  if(!state.dashboard.social) state.dashboard.social={};
+  state.dashboard.social[field]=num(val);
+  save(); renderMgrSocial();
+}
+function renderMgrSocial(){
+  const box=$('mgrSocial'); if(!box) return;
+  const s=state.dashboard.social||{};
+  let html='';
+  html+='<div class="card"><div class="ctitle">📱 آمار شبکه‌های اجتماعی</div><div class="grid2">';
+  html+='<div class="field"><label>فالوور اینستاگرام</label><input class="inp" type="number" value="'+(+s.igFollowers||0)+'" onchange="setSoc(\'igFollowers\',this.value)"></div>';
+  html+='<div class="field"><label>پست/استوری اینستاگرام (ماه)</label><input class="inp" type="number" value="'+(+s.igPosts||0)+'" onchange="setSoc(\'igPosts\',this.value)"></div>';
+  html+='<div class="field"><label>بازدید/ریچ اینستاگرام</label><input class="inp" type="number" value="'+(+s.igReach||0)+'" onchange="setSoc(\'igReach\',this.value)"></div>';
+  html+='<div class="field"><label>اعضای تلگرام</label><input class="inp" type="number" value="'+(+s.tgMembers||0)+'" onchange="setSoc(\'tgMembers\',this.value)"></div>';
+  html+='<div class="field"><label>پست تلگرام (ماه)</label><input class="inp" type="number" value="'+(+s.tgPosts||0)+'" onchange="setSoc(\'tgPosts\',this.value)"></div>';
+  html+='<div class="field"><label>مخاطبان واتساپ/بله</label><input class="inp" type="number" value="'+(+s.waMembers||0)+'" onchange="setSoc(\'waMembers\',this.value)"></div>';
+  html+='<div class="field"><label>فروش آنلاین (تومان)</label><input class="inp" type="number" value="'+(+s.onlineSales||0)+'" onchange="setSoc(\'onlineSales\',this.value)"></div>';
+  html+='</div></div>';
+
+  const monthS=salesBetween(startOfMonth(new Date()), endOfMonth(new Date()));
+  const share= monthS>0 ? ((+s.onlineSales||0)/monthS*100) : 0;
+
+  html+='<div class="kpi-grid">';
+  html+='<div class="kpi pink"><div class="lbl">فالوور اینستاگرام</div><div class="val">'+toFa(+s.igFollowers||0)+'</div></div>';
+  html+='<div class="kpi purple"><div class="lbl">تلگرام + واتساپ/بله</div><div class="val">'+toFa((+s.tgMembers||0)+(+s.waMembers||0))+'</div></div>';
+  html+='<div class="kpi amber"><div class="lbl">پست/استوری ماه</div><div class="val">'+toFa((+s.igPosts||0)+(+s.tgPosts||0))+'</div></div>';
+  html+='<div class="kpi green"><div class="lbl">فروش آنلاین</div><div class="val">'+fmtT(+s.onlineSales||0)+'</div><div class="sub">سهم از فروش ماه: '+toFa(Math.round(share))+'٪</div></div>';
+  html+='</div>';
+
+  box.innerHTML=html;
+}
+
+/* ---------- اکسل و رمز ---------- */
+window.__excelMsg = window.__excelMsg || '';
+function setExcelMsg(msg, isErr){
+  window.__excelMsg = msg;
+  const st=$('excelStatus');
+  if(st){
+    st.textContent=msg;
+    st.style.color = isErr ? 'var(--danger)' : 'var(--success)';
+  }
+}
+function renderMgrExcel(){
+  const box=$('mgrExcel'); if(!box) return;
+  let html='';
+  html+='<div class="card"><div class="ctitle">📤 دریافت داده از اکسل</div>';
+  html+='<div class="row"><input type="file" id="excelFile" accept=".xlsx,.xls,.csv" onchange="handleExcel(event)"><span id="excelStatus" class="muted">'+esc(window.__excelMsg||'')+'</span></div>';
+  html+='<div class="row" style="margin-top:8px">';
+  html+='<button class="btn btn-g" onclick="downloadTemplate()">⬇️ دریافت فایل نمونه اکسل</button>';
+  html+='<button class="btn btn-r" onclick="clearImported()">🧹 پاک کردن داده‌های واردشده</button>';
+  html+='</div>';
+  html+='<div class="muted" style="margin-top:10px">فایل را با نام شیت‌های زیر بسازید. نام شیت‌ها و ستون‌ها با کلیدواژه تشخیص داده می‌شود.</div>';
+  html+='<ul class="muted" style="padding-right:18px;margin-top:6px">';
+  html+='<li>فروش: تاریخ | فروشنده | مبلغ</li>';
+  html+='<li>انبار: نام کالا | دسته (پرفروش/کم‌فروش/راکد) | موجودی هلو | شمارش فیزیکی | قیمت واحد | فروش ماه</li>';
+  html+='<li>طرف‌حساب: نام | نوع (بدهکار/بستانکار) | مبلغ | روز تأخیر</li>';
+  html+='<li>پرداختی: نوع (نقد/چک/نسیه) | مبلغ</li>';
+  html+='<li>دریافتی: نوع (نقد/چک) | مبلغ</li>';
+  html+='<li>فضای مجازی: پلتفرم | فالوور | پست | بازدید</li>';
+  html+='<li>نقدینگی: عنوان | مبلغ</li>';
+  html+='</ul></div>';
+
+  html+='<div class="card"><div class="ctitle">🔒 رمز پنل مدیر</div><div class="grid2">';
+  html+='<div class="field"><label>رمز جدید (حداقل ۴ کاراکتر)</label><input class="inp" id="newMgrPass" type="text" placeholder="رمز جدید"></div>';
+  html+='<div class="field" style="justify-content:flex-end"><button class="btn btn-p" onclick="saveMgrPass()">ذخیره رمز جدید</button></div>';
+  html+='</div><div class="muted" style="margin-top:6px">رمز فعلی: <strong>'+esc(state.config.mgrPassword||'test1234')+'</strong></div></div>';
+
+  box.innerHTML=html;
+}
+function saveMgrPass(){
+  const inp=$('newMgrPass');
+  const v=(inp && inp.value || '').trim();
+  if(v.length<4){ toast('رمز باید حداقل ۴ کاراکتر باشد', true); return; }
+  state.config.mgrPassword=v;
+  save();
+  if(inp) inp.value='';
+  renderMgrExcel();
+  toast('رمز پنل مدیر تغییر کرد');
+}
+function downloadTemplate(){
+  if(typeof XLSX==='undefined'){ toast('کتابخانه اکسل بارگذاری نشده است', true); return; }
+  const wb=XLSX.utils.book_new();
+  const add=(name, aoa)=>{
+    const ws=XLSX.utils.aoa_to_sheet(aoa);
+    XLSX.utils.book_append_sheet(wb, ws, name);
+  };
+  add('فروش', [['تاریخ','فروشنده','مبلغ'], [todayISO(), 'خانم فراهانی', 250000000]]);
+  add('انبار', [['نام کالا','دسته','موجودی هلو','شمارش فیزیکی','قیمت واحد','فروش ماه'], ['جوراب ساق‌بلند نخی','پرفروش',480,475,180000,420]]);
+  add('طرف‌حساب', [['نام','نوع','مبلغ','روز تأخیر'], ['پخش الف','بدهکار',45000000,35]]);
+  add('پرداختی', [['نوع','مبلغ'], ['نقد',180000000], ['چک',240000000], ['نسیه',150000000]]);
+  add('دریافتی', [['نوع','مبلغ'], ['نقد',320000000], ['چک',410000000]]);
+  add('فضای مجازی', [['پلتفرم','فالوور','پست','بازدید'], ['اینستاگرام',18500,14,82000], ['تلگرام',3200,10,0]]);
+  add('نقدینگی', [['عنوان','مبلغ'], ['موجودی نقد و بانک',120000000]]);
+  XLSX.writeFile(wb, 'template-mas.xlsx');
+}
+function clearImported(){
+  if(!confirm('داده‌های فروش، انبار، طرف‌حساب، پرداختی/دریافتی، فضای مجازی و نقدینگی پاک شود؟')) return;
+  state.sales=[];
+  state.dashboard.inventory=[];
+  state.dashboard.ar=[];
+  state.dashboard.payments={cash:0,check:0,credit:0};
+  state.dashboard.receipts={cash:0,check:0};
+  state.dashboard.social={};
+  state.dashboard.cash=0;
+  save();
+  renderStaff(); renderMgrAll();
+  toast('داده‌های واردشده پاک شد');
+}
+function findRoleByName(name){
+  const n=String(name||'').replace(/\s+/g,'').trim();
+  if(!n) return null;
+  return state.roles.find(r=>{
+    const rn=String(r.name).replace(/\s+/g,'');
+    return rn.indexOf(n)>-1 || n.indexOf(rn)>-1 || String(r.title).indexOf(n)>-1;
+  }) || null;
+}
+function importWorkbook(wb){
+  const stats={sales:0, inv:0, ar:0, pay:0, rec:0, soc:0, cash:0};
+  let newSales=[], newInv=[], newAR=[];
+  let pay={cash:0,check:0,credit:0}, rec={cash:0,check:0};
+  let soc={}, cashVal=null;
+
+  wb.SheetNames.forEach(sheetName=>{
+    const sheet=wb.Sheets[sheetName];
+    const rows=XLSX.utils.sheet_to_json(sheet,{defval:''});
+    if(!rows.length) return;
+    const keys=Object.keys(rows[0]);
+    const nm=String(sheetName).toLowerCase();
+    const find=(kws)=>keys.find(k=>kws.some(w=>String(k).toLowerCase().indexOf(w)>-1));
+
+    const isSocial = nm.indexOf('مجاز')>-1 || nm.indexOf('سوشال')>-1 || nm.indexOf('social')>-1 || nm.indexOf('اینستا')>-1;
+    const isInv = nm.indexOf('انبار')>-1 || nm.indexOf('موجودی')>-1 || nm.indexOf('کالا')>-1;
+    const isAR = nm.indexOf('طرف')>-1 || nm.indexOf('حساب')>-1 || nm.indexOf('بدهکار')>-1 || nm.indexOf('مشتری')>-1;
+    const isPay = nm.indexOf('پرداخت')>-1;
+    const isRec = nm.indexOf('دریافت')>-1;
+    const isCash = nm.indexOf('نقد')>-1 || nm.indexOf('صندوق')>-1 || nm.indexOf('بانک')>-1;
+    const isSales = nm.indexOf('فروش')>-1 && !isSocial;
+
+    if(isSocial){
+      const platformKey=find(['پلتفرم','شبکه']);
+      const fKey=find(['فالوور','دنبال','عضو']);
+      const pKey=find(['پست','استوری']);
+      const rKey=find(['بازدید','ریچ']);
+      const onKey=find(['فروش آنلاین','فروش مجازی','آنلاین']);
+      rows.forEach(row=>{
+        const plat=String(platformKey ? row[platformKey] : '').toLowerCase();
+        const f=num(fKey?row[fKey]:0), p=num(pKey?row[pKey]:0), r=num(rKey?row[rKey]:0);
+        const on=num(onKey?row[onKey]:0);
+        if(on) soc.onlineSales=on;
+        if(plat.indexOf('اینستا')>-1 || plat.indexOf('instagram')>-1){ soc.igFollowers=f||soc.igFollowers||0; soc.igPosts=p||soc.igPosts||0; soc.igReach=r||soc.igReach||0; }
+        else if(plat.indexOf('تلگرا')>-1 || plat.indexOf('telegram')>-1){ soc.tgMembers=f||soc.tgMembers||0; soc.tgPosts=p||soc.tgPosts||0; }
+        else if(plat.indexOf('واتس')>-1 || plat.indexOf('بله')>-1 || plat.indexOf('whatsapp')>-1){ soc.waMembers=f||soc.waMembers||0; }
+        else {
+          if(!soc.igFollowers && f) soc.igFollowers=f;
+          if(!soc.igPosts && p) soc.igPosts=p;
+          if(!soc.igReach && r) soc.igReach=r;
+        }
+      });
+      stats.soc += rows.length;
+      return;
+    }
+
+    if(isInv){
+      const nKey=find(['نام کالا','کالا','نام']);
+      const cKey=find(['دسته','نوع']);
+      const bKey=find(['هلو','موجودی']);
+      const pKey=find(['فیزیکی','شمارش']);
+      const prKey=find(['قیمت']);
+      const sKey=find(['فروش ماه','فروش ماهانه','تعداد فروش']);
+      rows.forEach((row,i)=>{
+        const name=String(nKey?row[nKey]:'').trim();
+        if(!name) return;
+        const book=num(bKey?row[bKey]:0), phys=num(pKey?row[pKey]:0), price=num(prKey?row[prKey]:0), sm=num(sKey?row[sKey]:0);
+        let cat='low';
+        if(cKey){
+          const t=String(row[cKey]||'');
+          if(t.indexOf('پرفروش')>-1 || t.indexOf('پر فروش')>-1) cat='top';
+          else if(t.indexOf('راکد')>-1) cat='dead';
+          else if(t.indexOf('کم')>-1) cat='low';
+          else cat = i<10?'top':(i<29?'low':'dead');
+        } else {
+          cat = i<10?'top':(i<29?'low':'dead');
+        }
+        newInv.push({id:uid('i'), name:name, cat:cat, book:book, phys:phys, price:price, salesMonth:sm});
+      });
+      stats.inv += rows.length;
+      return;
+    }
+
+    if(isAR){
+      const nKey=find(['نام','طرف','مشتری']);
+      const tKey=find(['نوع']);
+      const aKey=find(['مبلغ']);
+      const dKey=find(['روز','تأخیر','تاخیر']);
+      rows.forEach(row=>{
+        const name=String(nKey?row[nKey]:'').trim();
+        if(!name) return;
+        const type=String(tKey?row[tKey]:'بدهکار').indexOf('بستان')>-1 ? 'بستانکار' : 'بدهکار';
+        newAR.push({id:uid('a'), name:name, type:type, amount:num(aKey?row[aKey]:0), days:num(dKey?row[dKey]:0)});
+      });
+      stats.ar += rows.length;
+      return;
+    }
+
+    if(isPay){
+      const tKey=find(['نوع']);
+      const aKey=find(['مبلغ']);
+      rows.forEach(row=>{
+        const t=String(tKey?row[tKey]:'');
+        const a=num(aKey?row[aKey]:0);
+        if(t.indexOf('چک')>-1) pay.check+=a;
+        else if(t.indexOf('نسیه')>-1) pay.credit+=a;
+        else pay.cash+=a;
+      });
+      stats.pay += rows.length;
+      return;
+    }
+
+    if(isRec){
+      const tKey=find(['نوع']);
+      const aKey=find(['مبلغ']);
+      rows.forEach(row=>{
+        const t=String(tKey?row[tKey]:'');
+        const a=num(aKey?row[aKey]:0);
+        if(t.indexOf('چک')>-1) rec.check+=a; else rec.cash+=a;
+      });
+      stats.rec += rows.length;
+      return;
+    }
+
+    if(isCash){
+      const aKey=find(['مبلغ','مقدار']);
+      if(aKey){ cashVal=num(rows[0][aKey]); stats.cash++; }
+      return;
+    }
+
+    if(isSales){
+      const dKey=find(['تاریخ','روز']);
+      const sKey=find(['فروشنده','پرسنل','نام']);
+      const aKey=find(['مبلغ','فروش']);
+      rows.forEach(row=>{
+        const sname=String(sKey?row[sKey]:'').trim();
+        const role=findRoleByName(sname);
+        if(!role) return;
+        const dateStr = dKey ? String(row[dKey]).trim() : todayISO();
+        const amt = num(aKey?row[aKey]:0);
+        if(amt<=0) return;
+        let iso=dateStr;
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)) iso = todayISO();
+        newSales.push({id:uid('s'), date:iso, roleId:role.id, amount:amt});
+      });
+      stats.sales += rows.length;
+      return;
+    }
+  });
+
+  if(newSales.length) state.sales=newSales;
+  if(newInv.length) state.dashboard.inventory=newInv;
+  if(newAR.length) state.dashboard.ar=newAR;
+  if(stats.pay) state.dashboard.payments=pay;
+  if(stats.rec) state.dashboard.receipts=rec;
+  if(stats.soc) state.dashboard.social=Object.assign({}, state.dashboard.social||{}, soc);
+  if(cashVal!=null) state.dashboard.cash=cashVal;
+
+  save();
+  renderStaff(); renderMgrAll();
+  const msg='ورود داده: فروش '+stats.sales+' | انبار '+stats.inv+' | طرف‌حساب '+stats.ar+' | پرداختی '+stats.pay+' | دریافتی '+stats.rec+' | فضای مجازی '+stats.soc;
+  setExcelMsg('✅ '+msg, false);
+  toast('داده‌های اکسل وارد شد');
+}
+function handleExcel(e){
+  const file=e.target.files[0];
+  if(!file) return;
+  if(typeof XLSX==='undefined'){ setExcelMsg('کتابخانه اکسل بارگذاری نشده است', true); return; }
+  setExcelMsg('در حال خواندن فایل...', false);
+  const rd=new FileReader();
+  rd.onload=ev=>{
+    try{
+      const wb=XLSX.read(new Uint8Array(ev.target.result),{type:'array'});
+      importWorkbook(wb);
+    }catch(err){
+      setExcelMsg('خطا: '+err.message, true);
+    }
+    e.target.value='';
+    renderMgrExcel();
+  };
+  rd.readAsArrayBuffer(file);
+}
+
+/* ---------- بازترسیم نمودارها روی تغییر اندازه ---------- */
+window.addEventListener('resize', function(){
+  const mp=$('mgrPanel'), mc=$('mgrContent');
+  if(mp && mp.style.display!=='none' && mc && mc.style.display!=='none'){
+    if($('mgrDash') && $('mgrDash').classList.contains('active')) renderDash();
+  }
+});
+
+/* ---------- راه‌اندازی ---------- */
+document.addEventListener('DOMContentLoaded', function(){
+  initTheme();
+  autoDailyReset();
+  fillRoleSelect();
+  renderStaff();
+});
+</script>
+</body>
+</html>
